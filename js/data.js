@@ -19,7 +19,8 @@ window.SITE = {
     },
     status: { zh: '正在寻找实习/秋招', en: 'Open to internships/graduate program' },
     email: '13820682602@163.com', // TODO
-    resume: 'assets/resume.pdf', // 把简历 PDF 放到 assets/resume.pdf
+    // 简历 PDF：中英文各一份，切换语言自动换；不写 en 时英文页面也下载中文版
+    resume: { zh: 'assets/resume-zh.pdf' }, // TODO: 英文版上传后加 en: 'assets/resume-en.pdf'
     socials: [
       { label: 'GITHUB', url: 'https://github.com/alisj777' }, // TODO: 填链接；留空则不显示
 
@@ -109,138 +110,403 @@ window.SITE = {
       // 不写 zh 时中文页面也播放英文版；中文版上传后加一行 zh: '链接'
       coverVideo: { en: 'https://youtu.be/tCdBjYTMX5k' }, // TODO: zh 中文版演示
       scene: 'graph',
-      title: { zh: 'SelfStudyStudio · Multi-RAG + Agent 的 AI 语培督学系统', en: 'SelfStudyStudio · AI Language Tutoring on Multi-RAG + Agents' },
+      title: { zh: 'SelfStudyStudio · 端侧多模态 + Multi-RAG + Agent 的雅思 AI 督学平台', en: 'SelfStudyStudio · IELTS AI Tutor with On-Device Multimodal + Multi-RAG + Agents' },
       tagline: {
-        zh: 'toB + toC 的 AI 语培平台：听说读写四科，学生、老师、家长三端，24H 督学 + 答疑 + 记录。',
-        en: 'A toB + toC AI language-tutoring platform: four skills, three roles (student / teacher / parent), 24/7 coaching, Q&A and tracking.',
+        zh: 'toB + toC 的雅思 AI 督学平台：8 GB 的 M1 上跑起「看 + 听 + 说」的实时口语考官，音视频不出设备；知识图谱 + 多 Agent 负责诊断与讲解。',
+        en: 'A toB + toC IELTS tutor: a live "see + hear + speak" speaking examiner running on an 8 GB M1, with audio and video never leaving the device; a knowledge graph + multi-agent pipeline handles diagnosis and feedback.',
       },
-      actions: [
-        { label: { zh: 'GitHub 仓库 ↗', en: 'GITHUB REPO ↗' }, url: 'https://github.com/alisj777/selfstudystudio', primary: true },
-      ],
       // 「项目介绍」
       summary: {
-        zh: '面向雅思备考的 **AI 语培平台**，覆盖**听说读写**四科和**学生、老师、家长**三端。以**知识图谱 + 三路 RAG** 作检索底座、**LangGraph 多 Agent** 编排批改，语音在本地评估保护隐私；同时支持机构教材入库与内容付费，打通 **toB + toC**。',
-        en: 'An **AI tutoring platform** for IELTS prep covering all **four skills** and **three roles — students, teachers and parents**. A **knowledge graph + three-way RAG** powers retrieval, **LangGraph multi-agent** chains handle grading, and speech is assessed on-device for privacy; institutions can upload their own materials and sell content, spanning **toB + toC**.',
+        zh: '独立开发的**雅思 AI 督学平台**（toB + toC）。基于 **5 位机构老师和 20 名学生**的访谈确定需求：**5,768 道纸质题** OCR 入库，按 **20 类错因**归因，通过**知识图谱 + 混合检索**推送练习（hit@1 **0.82**），**LangGraph 多 Agent** 协作。第二轮迭代回答一个问题：**8 GB 内存的 M1 笔记本上，哪些能力端侧小模型够用、哪些必须上云**，怎样分工才能让录音和画面不出设备，同时不牺牲反馈质量。',
+        en: 'A solo-built **IELTS AI tutoring platform** (toB + toC). Requirements came from interviews with **5 institution teachers and 20 students**: **5,768 paper questions** were OCR-ed into a bank, mistakes are tagged with **20 error types**, and a **knowledge graph + hybrid retrieval** pushes targeted practice (hit@1 **0.82**), all coordinated by **LangGraph agents**. The second iteration asks one question: **on an 8 GB M1 laptop, which abilities can a small on-device model handle and which must go to the cloud** — and how to split the work so recordings and camera frames never leave the device without hurting feedback quality.',
       },
       // 项目介绍下方的关键指标
       kpis: [
+        { v: '3.2 s', l: { zh: '考官回应延迟（原 6.1 s）', en: 'Examiner reply (was 6.1 s)' } },
+        { v: '1.6 GB', l: { zh: '端侧内存（原 9.4 GB）', en: 'On-device RAM (was 9.4 GB)' } },
+        { v: '0.64', l: { zh: '写作融合评分 QWK', en: 'Fused writing QWK' } },
         { v: '0.82', l: { zh: '检索 hit@1', en: 'Retrieval hit@1' } },
-        { v: '0.88', l: { zh: '检索 MRR', en: 'Retrieval MRR' } },
-        { v: '0.70', l: { zh: '写作评分 QWK', en: 'Writing QWK' } },
-        { v: '85%', l: { zh: '重音准确率', en: 'Stress accuracy' } },
-        { v: '5,768', l: { zh: '结构化题目', en: 'Structured questions' } },
-        { v: '72', l: { zh: '自动化测试', en: 'Automated tests' } },
+        { v: '5,768', l: { zh: 'OCR 结构化题目', en: 'OCR-structured questions' } },
+        { v: '5 + 20', l: { zh: '访谈：老师 + 学生', en: 'Interviews: teachers + students' } },
       ],
-      tags: ['RAG', 'MULTI-AGENT', 'KG', 'ASR', 'TOB + TOC'],
+      tags: ['ON-DEVICE', 'MULTIMODAL', 'RAG', 'MULTI-AGENT', 'TOB + TOC'],
       facts: {
         role: { zh: '产品负责人 + 开发（AI 辅助）', en: 'Product Owner + Dev (AI-assisted)' },
         time: { zh: '2025.05 · 2026.11 两轮迭代', en: '2025.05 · 2026.11 (two iterations)' },
         team: { zh: '个人独立', en: 'Solo project' },
-        stack: { zh: 'Python · FastAPI · LangGraph · OpenAI API · sentence-transformers · scikit-learn · faster-whisper · Tesseract · PWA', en: 'Python · FastAPI · LangGraph · OpenAI API · sentence-transformers · scikit-learn · faster-whisper · Tesseract · PWA' },
+        stack: { zh: 'llama.cpp · MiniCPM-V · faster-whisper · MediaPipe · FastAPI · LangGraph · GPT-5.5 · scikit-learn · bge-small · NetworkX', en: 'llama.cpp · MiniCPM-V · faster-whisper · MediaPipe · FastAPI · LangGraph · GPT-5.5 · scikit-learn · bge-small · NetworkX' },
       },
-      /* 我做了什么：分区块展示（技术为主，产品截图放在后面、用小图）
-       *   kind 'arch'  = 架构图（rows 从上到下；flow: true 的一行显示为带箭头的流程；warn: true 为金色守护节点）
-       *   kind 'mini'  = 无图卡片（青色），big = 卡片顶部的大号指标
+      /* 我做了什么：分区块展示
+       *   kind 'live'  = 主打功能：演示窗口（demo.url 留空 = 显示「新功能即将上线」）+ 延迟指标 + 看/听/说/评 + 工程问题
+       *   kind 'tiers' = 三栏架构图：浏览器 | 端侧 | 云端，中间是数据流向
+       *   kind 'mini'  = 无图卡片（青色），big = 卡片顶部的大号指标；badge = 标题旁的小标签；conclusion = 底部结论
        *   kind 'cards' = 带小图的功能卡片（cols 列数，compact = 小图） */
       did: {
         root: { zh: '产品负责人 + 开发', en: 'Product Owner + Dev' },
         sections: [
           {
-            kind: 'arch',
-            title: { zh: '系统架构', en: 'SYSTEM ARCHITECTURE' },
-            rows: [
-              { label: { zh: '三端', en: 'CLIENTS' }, nodes: [
-                { t: { zh: '学生端', en: 'Student' }, s: { zh: '机考 · 错题本 · 宠物督学', en: 'Mock exams · mistakes · pet coach' } },
-                { t: { zh: '老师端', en: 'Teacher' }, s: { zh: '教材入库 · 分级 · 下发计划', en: 'Materials · levels · plans' } },
-                { t: { zh: '家长端', en: 'Parent' }, s: { zh: '计划完成 · 成绩 · 留言', en: 'Plan progress · scores · notes' } },
-              ] },
-              { label: { zh: '多 Agent', en: 'AGENTS' }, via: 'FastAPI · PWA', flow: true, nodes: [
-                { t: { zh: '规划', en: 'Plan' } }, { t: { zh: '出题', en: 'Generate' } }, { t: { zh: '作答分析', en: 'Analyse' } },
-                { t: { zh: '评分', en: 'Score' } }, { t: { zh: '反馈', en: 'Feedback' } }, { t: { zh: '学生建模', en: 'Learner model' } },
-              ] },
-              { label: { zh: '知识层', en: 'KNOWLEDGE' }, via: 'LangGraph', nodes: [
-                { hl: true, t: { zh: '知识图谱 · NetworkX', en: 'Knowledge graph · NetworkX' }, s: { zh: '**233** 节点 · **339** 关系：题型、话题、语法点、错因、评分维度', en: '**233** nodes · **339** edges: question types, topics, grammar, error types, criteria' } },
-                { hl: true, t: { zh: '三路 RAG', en: 'Three-way RAG' }, s: { zh: '语料 / 评分 / 话题 三路检索，BM25 + 向量混合，**RRF** 融合 · **8,600** 片段', en: 'Corpus / rubric / topic routes, BM25 + vector hybrid, **RRF** fusion · **8,600** chunks' } },
-              ] },
-              { label: { zh: '模型层', en: 'MODELS' }, nodes: [
-                { hl: true, t: { zh: '融合评分', en: 'Fused scoring' }, s: { zh: '特征 + 向量 + GBR 模型 : LLM = **5 : 5**', en: 'Features + vectors + GBR : LLM = **5 : 5**' } },
-                { hl: true, t: { zh: '本地语音', en: 'On-device speech' }, s: { zh: 'faster-whisper + **7** 项流利度特征 + GOP', en: 'faster-whisper + **7** fluency features + GOP' } },
-                { hl: true, t: { zh: 'LLM 可切换', en: 'Swappable LLM' }, s: { zh: 'GPT / Claude', en: 'GPT / Claude' } },
-              ] },
-              { label: { zh: '防幻觉', en: 'GUARDRAILS' }, nodes: [
-                { warn: true, t: { zh: '错误片段必须在原文出现', en: 'Flagged errors must exist in the text' } },
-                { warn: true, t: { zh: '反馈必须引用检索证据 id', en: 'Feedback must cite retrieved evidence ids' } },
-                { warn: true, t: { zh: '模型与 LLM 分歧 > 1 档 → 复查 → 人工复核', en: 'Model–LLM gap > 1 band → recheck → human review' } },
-              ] },
-              { label: { zh: '数据层', en: 'DATA' }, nodes: [
-                { t: { zh: 'Tesseract OCR 多遍识别投票', en: 'Multi-pass Tesseract OCR voting' }, s: { zh: '**136** 套考卷 · **5,768** 道题 · 答案覆盖率 **96.8%** · 版权内容只存本地', en: '**136** papers · **5,768** questions · **96.8%** answer coverage · copyrighted data stays local' } },
-              ] },
+            kind: 'roadmap', nav: { zh: '版本路线', en: 'Roadmap' },
+            title: { zh: '版本路线 · v1.0 → v1.2', en: 'ROADMAP · v1.0 → v1.2' },
+            stages: [
+              {
+                v: 'v1.0', status: 'done', date: '2025.05',
+                name: { zh: '基础功能', en: 'Core features' },
+                media: { type: 'video', label: { zh: 'v1.0 演示视频', en: 'v1.0 demo' }, url: { en: 'https://youtu.be/tCdBjYTMX5k' } }, // TODO: 中文版演示上传后加 zh: '链接'
+                desc: {
+                  zh: '听说读写四科练习与**全真机考**；学生、老师、家长**三端**。',
+                  en: 'Practice and **real-exam simulation** for all four skills; **three roles**: student, teacher, parent.',
+                },
+                points: [
+                  { zh: '**5,768 道**纸质题 OCR 入库', en: '**5,768** paper questions OCR-ed into a bank' },
+                  { zh: '**20 类错因**归因 + 知识图谱推送专练', en: '**20 error types** + knowledge-graph drills' },
+                  { zh: 'LangGraph **多 Agent** 批改', en: 'LangGraph **multi-agent** grading' },
+                ],
+              },
+              {
+                v: 'v1.1', status: 'done',
+                name: { zh: '督学与留存', en: 'Coaching & retention' },
+                media: { type: 'images', imgs: [
+                  { src: 'assets/projects/rag-agent/pet.jpg', cap: { zh: '宠物督学', en: 'Pet coaching' } },
+                  { src: 'assets/projects/rag-agent/pressure.jpg', cap: { zh: '5 秒压力模式', en: '5-second pressure mode' } },
+                ] },
+                desc: {
+                  zh: '加入**宠物督学**、**压力模式**等，让学生每天愿意回来练。',
+                  en: 'Added **pet coaching**, a **pressure mode** and more, so students come back every day.',
+                },
+                points: [
+                  { zh: '宠物督学：游戏化激励 + 断签衰减；A/B 测试留存提升约 **30%**', en: 'Pet coaching: gamified rewards + streak decay; A/B test lifted retention ~**30%**' },
+                  { zh: '5 秒压力模式：模拟考场节奏', en: '5-second pressure mode: real exam pacing' },
+                ],
+              },
+              {
+                v: 'v1.2', status: 'soon', date: '2026.11',
+                name: { zh: '端侧口语视频考试', en: 'On-device video speaking exam' },
+                // 正式上线后删掉 soonTag 即可
+                media: { type: 'video', url: { en: 'https://youtu.be/oty9rUMU2s8' }, label: { zh: '内测录屏', en: 'Preview' }, soonTag: { zh: '新功能 · 即将上线', en: 'NEW · COMING SOON' } },
+                desc: {
+                  zh: '在 **8 GB 的 M1** 上跑起「看 + 听 + 说」的实时考官，**音视频不出设备**，云端只收文字。',
+                  en: 'A live "see + hear + speak" examiner on an **8 GB M1**: **audio and video stay on the device**, the cloud only gets text.',
+                },
+                points: [
+                  { zh: '说完 → 考官开口：**6.1 s → 3.2 s**', en: 'Answer → reply: **6.1 s → 3.2 s**' },
+                  { zh: '端侧内存 **9.4 GB → 1.6 GB**', en: 'On-device RAM **9.4 GB → 1.6 GB**' },
+                ],
+              },
             ],
           },
           {
-            kind: 'mini', cols: 2,
-            title: { zh: '技术实现', en: 'ENGINEERING' },
+            kind: 'live', nav: { zh: 'v1.2 口语考官', en: 'v1.2 examiner' },
+            title: { zh: 'v1.2 详解 · 端侧实时口语考官（看 + 听 + 说）', en: 'v1.2 IN DEPTH · ON-DEVICE LIVE SPEAKING EXAMINER' },
+            stat: {
+              l: { zh: '说完 → 考官开口', en: 'Answer ends → examiner replies' },
+              from: '6.1 s',
+              to: '3.2 s',
+              note: {
+                zh: '中位数，带画面模式（前者自动测试，后者真人测试）。每轮读入画面占 **1.3–1.6 s**，生成文字仅 **0.1–0.3 s**。',
+                en: 'Median, camera-on mode (before: automated test; after: live user test). Reading the frame takes **1.3–1.6 s** per turn; generating text only **0.1–0.3 s**.',
+              },
+            },
+            lead: {
+              zh: '在 **8 GB 内存的 M1** 上搭出「看 + 听 + 说」的实时考官：**音视频不出设备**，云端只收转写文字。',
+              en: 'A live "see + hear + speak" examiner on an **8 GB M1**: **audio and video never leave the device**; the cloud only ever receives transcript text.',
+            },
+            senses: [
+              {
+                icon: 'mic', t: { zh: '听', en: 'Hear' },
+                s: {
+                  zh: '**faster-whisper** base.en（int8，CPU），3–6 秒的回答约 **0.8 秒**转完；去静音、丢弃不像人声的片段，防止「幻听」。',
+                  en: '**faster-whisper** base.en (int8, CPU) transcribes a 3–6 s answer in ~**0.8 s**; silence and non-speech clips are dropped to prevent "phantom" transcripts.',
+                },
+              },
+              {
+                icon: 'target', t: { zh: '看', en: 'See' },
+                s: {
+                  zh: '浏览器内 **MediaPipe** 逐帧判断专注 / 低头 / 看旁边 / 离开；**llama.cpp** 部署 **MiniCPM-V-4.7-1B**，每 10 秒确认一次有没有手机。',
+                  en: 'In-browser **MediaPipe** tracks focus / looking down / looking away / leaving per frame; **MiniCPM-V-4.7-1B** on **llama.cpp** checks for a phone every 10 s.',
+                },
+              },
+              {
+                icon: 'chat', t: { zh: '说', en: 'Speak' },
+                s: {
+                  zh: '剑桥 Part 1 真题剧本决定问题顺序，模型只给一句 ≤ 8 词的回应；系统语音合成 **0.1 秒内**出声。',
+                  en: 'A Cambridge Part 1 script sets the question order; the model adds one reply of ≤ 8 words; system speech synthesis starts in **under 0.1 s**.',
+                },
+              },
+              {
+                icon: 'trophy', t: { zh: '评', en: 'Score' },
+                s: {
+                  zh: '流利度：逐词时间戳规则分与 GPT 按 **3 : 7** 加权；词汇、语法由 GPT 只看转写稿评。',
+                  en: 'Fluency: word-timestamp rule score and GPT weighted **3 : 7**; vocabulary and grammar are graded by GPT from the transcript only.',
+                },
+              },
+            ],
+            fixes: {
+              title: { zh: '解决的三个工程问题', en: 'THREE ENGINEERING FIXES' },
+              items: [
+                {
+                  t: { zh: 'M1 不支持 bf16', en: 'No bf16 on M1' },
+                  s: { zh: '把视觉编码器转成 **f16**，并修补 Metal 拷贝。', en: 'Converted the vision encoder to **f16** and patched a Metal copy.' },
+                },
+                {
+                  t: { zh: '推理缓存把整机压进交换区', en: 'The inference cache pushed the Mac into swap' },
+                  s: { zh: '上限从默认 8 GB 改为 **256 MB**：单项降 **1 秒**，内存 **9.4 GB → 1.6 GB**。', en: 'Capped it at **256 MB** instead of the default 8 GB: **−1 s** on its own, RAM **9.4 GB → 1.6 GB**.' },
+                },
+                {
+                  t: { zh: '读入画面是延迟瓶颈', en: 'Reading the frame is the bottleneck' },
+                  s: { zh: '画面 640 → **448 px**，单帧 **4.0 s → 1.35 s**；下一步：回应时不带画面。', en: 'Frames 640 → **448 px**, per-frame **4.0 s → 1.35 s**; next step: reply without the frame.' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'tiers', nav: { zh: '整体架构', en: 'Architecture' },
+            title: { zh: '整体架构 · 端侧感知与评分 + 云端讲解', en: 'ARCHITECTURE · ON-DEVICE PERCEPTION & SCORING + CLOUD FEEDBACK' },
+            note: {
+              zh: '设备：Apple **M1 / 8 GB**。所有本地模块都在这台 Mac 上运行，iPad 只作为浏览器访问（局域网 HTTPS）。',
+              en: 'Hardware: Apple **M1 / 8 GB**. Every local module runs on this one Mac; an iPad only connects as a browser (LAN HTTPS).',
+            },
+            cols: [
+              {
+                key: 'client', no: '01',
+                title: { zh: '浏览器（Mac / iPad）', en: 'Browser (Mac / iPad)' },
+                nodes: [
+                  { t: { zh: '练习页面', en: 'Practice pages' }, s: { zh: '写作 · 听力 · 阅读 · 口语 · 学习计划；实时口语考官', en: 'Writing · listening · reading · speaking · study plan; live examiner' } },
+                  { t: { zh: '摄像头 / 麦克风', en: 'Camera / mic' }, s: { zh: 'MediaRecorder 录音；音量阈值判断说完（停顿 0.7 s）', en: 'MediaRecorder; volume threshold detects the end of an answer (0.7 s pause)' } },
+                  { hl: true, t: { zh: '本地视觉 · MediaPipe', en: 'Local vision · MediaPipe' }, s: { zh: '人脸关键点 → 头部角度、视线；约 10 次/秒，每帧 **25–60 ms**', en: 'Face landmarks → head pose and gaze; ~10 fps, **25–60 ms** per frame' } },
+                  { hl: true, t: { zh: '语音合成', en: 'Speech synthesis' }, s: { zh: '系统自带 speechSynthesis，起播 **< 0.1 s**', en: 'Built-in speechSynthesis, starts in **< 0.1 s**' } },
+                  { t: { zh: '主动督学提醒', en: 'Proactive nudges' }, s: { zh: '看手机 / 低头 / 离开超过阈值时提醒', en: 'Nudges when phone use, looking down or leaving passes a threshold' } },
+                ],
+              },
+              {
+                key: 'edge', no: '02',
+                title: { zh: 'Mac 本地服务（端侧）', en: 'Mac local services (on-device)' },
+                sub: { zh: '录音、画面只在本机处理', en: 'Audio and frames are processed only here' },
+                nodes: [
+                  { t: { zh: 'FastAPI · LangGraph 6 个 Agent', en: 'FastAPI · 6 LangGraph agents' }, s: { zh: '规划 → 出题 → 错误分析 → 评分 → 反馈 → 学习者画像；云端失败时每个 Agent 改用本地方式重跑（离线兜底）', en: 'Plan → generate → error analysis → score → feedback → learner profile; if the cloud fails, each agent re-runs locally (offline fallback)' } },
+                  { hl: true, t: { zh: '实时考官服务', en: 'Live examiner service' }, s: { zh: '真题剧本决定问题顺序，回应 ≤ 8 词；转写过滤防「幻听」；说完 → 开口中位 **3.2 s**（基线 6.1 s）', en: 'Exam script sets the order, replies ≤ 8 words; transcript filtering; answer → reply median **3.2 s** (baseline 6.1 s)' } },
+                  { hl: true, t: { zh: 'llama.cpp 端侧大模型（Metal）', en: 'llama.cpp on-device models (Metal)' }, s: { zh: '**MiniCPM-V-4.7-1B**（Q4_K_M）：每 10 s 看一次画面 + 考官回应；**MiniCPM5-2B**（Q4_K_M）：纯文本回应、写作评分对比实验', en: '**MiniCPM-V-4.7-1B** (Q4_K_M): checks a frame every 10 s + examiner replies; **MiniCPM5-2B** (Q4_K_M): text-only replies and writing-score comparison' } },
+                  { hl: true, t: { zh: '本地评分与转写', en: 'Local scoring & transcription' }, s: { zh: '写作：语言特征 + HistGradientBoosting + kNN 相近范文，**74 ms**；转写：faster-whisper base.en int8；流利度：语速、停顿、重复', en: 'Writing: language features + HistGradientBoosting + kNN on similar graded essays, **74 ms**; ASR: faster-whisper base.en int8; fluency: rate, pauses, repeats' } },
+                  { t: { zh: '知识与检索', en: 'Knowledge & retrieval' }, s: { zh: '知识图谱 **233** 节点（含 20 类错因）；BM25 + bge-small + RRF；题库 136 套 / **5,768** 题', en: 'Knowledge graph, **233** nodes (incl. 20 error types); BM25 + bge-small + RRF; 136 papers / **5,768** questions' } },
+                  { t: { zh: '本地数据（不上传）', en: 'Local data (never uploaded)' }, s: { zh: '真题与音频、练习记录、学习者画像、评测日志', en: 'Past papers and audio, practice logs, learner profiles, eval logs' } },
+                ],
+              },
+              {
+                key: 'cloud', no: '03',
+                title: { zh: '云端 GPT-5.5', en: 'Cloud GPT-5.5' },
+                sub: { zh: '**只接收文字**：作文、转写稿、题目', en: '**Text only**: essays, transcripts, questions' },
+                nodes: [
+                  { t: { zh: '错误分析', en: 'Error analysis' }, s: { zh: '错误片段必须能在原文找到', en: 'Every flagged error must exist in the text' } },
+                  { hl: true, t: { zh: '四项评审', en: 'Four-criteria grading' }, s: { zh: '与本地分 **5 : 5** 融合', en: 'Fused **5 : 5** with the local score' } },
+                  { t: { zh: '讲解反馈 · 学习计划', en: 'Feedback · study plan' }, s: { zh: '每条建议必须引用证据', en: 'Every suggestion must cite evidence' } },
+                  { t: { zh: '出题', en: 'Question generation' }, s: { zh: '与真题太像会被拒绝重出', en: 'Rejected and regenerated if too close to a real paper' } },
+                  { t: { zh: '考官回应（可选模式）', en: 'Examiner reply (optional mode)' }, s: { zh: '每轮约 150 token 纯文字', en: '~150 tokens of text per turn' } },
+                ],
+              },
+            ],
+            links: [
+              { kind: 'av', fwd: { zh: '录音 · 画面帧 · 作答', en: 'Audio · frames · answers' }, back: { zh: '回应文字', en: 'Reply text' } },
+              { kind: 'txt', fwd: { zh: '只有文字上云', en: 'Text only' }, back: { zh: '讲解 · 分数', en: 'Feedback · scores' } },
+            ],
+            foot: {
+              zh: '云端单步 **8–24 s**，端侧单步多为毫秒级 → **即时反馈放端侧，深度讲解放云端**；断网时只出本地分与规则建议。',
+              en: 'A cloud step takes **8–24 s**; most on-device steps take milliseconds → **instant feedback stays on-device, in-depth explanation goes to the cloud**; offline, only local scores and rule-based tips are shown.',
+            },
+            legend: [
+              { k: 'av', t: { zh: '音频、画面：只在本机处理，不出设备', en: 'Audio & video: processed locally, never leave the device' } },
+              { k: 'txt', t: { zh: '只有文字上云', en: 'Only text goes to the cloud' } },
+              { k: 'edge', t: { zh: '端侧模型 / 本地推理', en: 'On-device model / local inference' } },
+              { k: 'cloud', t: { zh: '云端大模型', en: 'Cloud LLM' } },
+            ],
+          },
+          {
+            // Agent 交互流程图：router = 入口分流；lanes = 出题 / 评分两条链；cycle = 学习闭环；base = 共享底座
+            kind: 'agents', nav: { zh: 'Agent 流程', en: 'Agent graph' },
+            title: { zh: 'Agent 交互流程 · LangGraph 6 个 Agent', en: 'AGENT GRAPH · 6 AGENTS ON LANGGRAPH' },
+            lead: {
+              zh: '每次调用都从**同一个入口**进入同一张状态图，按「是否已有作答」分流。Agent 之间**不互相调用**，只读写共享的 Session。',
+              en: 'Every call enters the **same entry** of one state graph and is routed by whether an answer exists. Agents **never call each other**; they only read and write a shared Session.',
+            },
+            router: {
+              start: { zh: '入口', en: 'ENTRY' },
+              startNote: { zh: 'graph.invoke(session)', en: 'graph.invoke(session)' },
+              q: { zh: '已有作答？', en: 'Answer exists?' },
+            },
+            lanes: [
+              {
+                branch: { zh: '否', en: 'NO' }, no: '①', label: { zh: '出题 start()', en: 'Generate · start()' },
+                nodes: [
+                  { icon: 'map', t: { zh: '规划器', en: 'Planner' }, id: 'planner', s: { zh: '按掌握度挑**最薄弱**的题型 · 话题 · 评分项', en: 'Picks the **weakest** task type · topic · criterion from mastery' }, tags: [{ k: 'local', t: { zh: 'KG · 画像', en: 'KG · profile' } }] },
+                  { icon: 'spark', t: { zh: '出题', en: 'Generator' }, id: 'question_generator', s: { zh: '优先真题；新题由检索种子 + LLM 生成，与真题相似 **≥ 0.92** 重生成', en: 'Real questions first; new ones from retrieved seeds + LLM, regenerated if **≥ 0.92** similar' }, tags: [{ k: 'local', t: 'RAG' }, { k: 'cloud', t: 'LLM' }] },
+                  { icon: 'doc', user: true, t: { zh: '学生收到题目', en: 'Student gets it' }, s: { zh: '写作 Task 1 / 2 · 口语 Part 1 / 2 / 3；也可自带题目', en: 'Writing Task 1 / 2 · Speaking Part 1 / 2 / 3; own questions allowed' } },
+                  { icon: 'mic', user: true, t: { zh: '学生作答', en: 'Student answers' }, s: { zh: '写作交文本；口语录音在本机转写', en: 'Writing: text; speaking: audio transcribed on-device' }, tags: [{ k: 'local', t: 'faster-whisper' }] },
+                ],
+                links: [{ zh: '目标', en: 'target' }, { zh: '题目', en: 'item' }, { zh: '作答', en: 'answer' }],
+                exit: { zh: '交卷 submit()：带着作答再次调用同一张图 → 走「是」', en: 'submit(): call the same graph again with the answer → takes "YES"' },
+              },
+              {
+                branch: { zh: '是', en: 'YES' }, no: '②', label: { zh: '评分链 submit()', en: 'Scoring chain · submit()' },
+                nodes: [
+                  { icon: 'search', t: { zh: '作答分析', en: 'Analyzer' }, id: 'response_analyzer', s: { zh: '本地特征 + LLM 标错；片段不在原文即**丢弃**（防编造）', en: 'Local features + LLM error spans; spans not in the text are **dropped**' }, tags: [{ k: 'local', t: { zh: '特征 · KG', en: 'Features · KG' } }, { k: 'cloud', t: 'LLM' }] },
+                  { icon: 'target', t: { zh: '评分', en: 'Scorer' }, id: 'scorer', s: { zh: '本地模型 × LLM **5 : 5 融合**逐项给分', en: 'Local model × LLM, **fused 5 : 5** per criterion' }, tags: [{ k: 'local', t: '74 ms' }, { k: 'cloud', t: 'LLM' }] },
+                  { icon: 'chat', t: { zh: '反馈', en: 'Feedback' }, id: 'feedback_coach', s: { zh: '每条建议须引用检索到的**证据 id**，否则丢弃', en: 'Every tip must cite a retrieved **evidence id** or is dropped' }, tags: [{ k: 'local', t: 'RAG' }, { k: 'cloud', t: 'LLM' }] },
+                  { icon: 'graph', t: { zh: '学习者建模', en: 'Learner modeler' }, id: 'learner_modeler', s: { zh: 'EMA 更新掌握度；错误 → KG 语法点扣分', en: 'EMA mastery update; errors → KG grammar points' }, tags: [{ k: 'local', t: { zh: '本地 · KG', en: 'Local · KG' } }] },
+                ],
+                links: [{ zh: '错误', en: 'errors' }, { zh: '分数', en: 'scores' }, { zh: '建议', en: 'tips' }],
+                end: { icon: 'trophy', t: { zh: '成绩单', en: 'Report' } },
+                loop: { zh: '本地与 LLM 分歧 **> 1.0 band** → 退回作答分析重看（最多 1 次）；仍分歧 → **人工复核**', en: 'Local vs LLM gap **> 1.0 band** → back to the analyzer once; still apart → **human review**' },
+              },
+            ],
+            cycle: {
+              title: { zh: '③ 学习闭环', en: '③ LEARNING LOOP' },
+              nodes: [
+                { icon: 'graph', t: { zh: '学习者建模', en: 'Learner modeler' } },
+                { icon: 'cube', t: { zh: '学习者画像', en: 'Learner profile' }, s: { zh: '挂在 KG 节点上的掌握度', en: 'Mastery on KG nodes' } },
+                { icon: 'map', t: { zh: '规划器', en: 'Planner' } },
+              ],
+              links: [{ zh: '写入掌握度', en: 'writes mastery' }, { zh: '下次出题读取', en: 'read next round' }],
+              back: { zh: '出题 → 作答 → 评分 → 再更新画像', en: 'generate → answer → score → update again' },
+            },
+            base: {
+              title: { zh: '④ 共享底座', en: '④ SHARED LAYER' },
+              items: [
+                { icon: 'board', key: 'session', t: { zh: 'Session · 唯一共享状态', en: 'Session · only shared state' }, s: [{ zh: 'Agent 只读写 Session，互不直接调用', en: 'Agents only read / write the Session' }, { zh: '要上游重跑就设 session.next（即上面的回退虚线）', en: 'Re-running upstream sets session.next (the dashed loop above)' }, { zh: '每步写 trace：耗时、LLM 次数、摘要', en: 'Each step traces time, LLM calls, summary' }] },
+                { icon: 'shield', key: 'toolkit', t: { zh: 'Toolkit + @agent · 离线兜底', en: 'Toolkit + @agent · offline fallback' }, s: [{ zh: '共用 KG、RAG、本地模型、LLM', en: 'Shared KG, RAG, local models, LLM' }, { zh: '云端失败 → 同一 Agent 以 llm=None 用**规则版本**重跑', en: 'Cloud fails → the same agent re-runs **rule-based** with llm=None' }, { zh: '断网仍能出分、出反馈，trace 标 offline fallback', en: 'Offline still scores and gives feedback (traced)' }] },
+              ],
+            },
+            legend: [
+              { k: 'flow', t: { zh: '数据流', en: 'Data flow' } },
+              { k: 'back', t: { zh: '回退 / 再次调用', en: 'Loop back / re-invoke' } },
+              { k: 'local', t: { zh: '本地', en: 'Local' } },
+              { k: 'cloud', t: { zh: '云端 LLM（可缺省）', en: 'Cloud LLM (optional)' } },
+              { k: 'user', t: { zh: '学生侧', en: 'Student side' } },
+            ],
+            foot: { zh: '注：实时口语考官（看 + 听 + 说）是独立的固定剧本服务，不走这张图，见上方整体架构。', en: 'Note: the live speaking examiner (see + hear + speak) is a separate script-driven service, see the architecture above.' },
+          },
+          {
+            kind: 'mini', cols: 2, nav: { zh: '能力边界评测', en: 'Capability eval' },
+            title: { zh: '端侧能力边界评测', en: 'ON-DEVICE CAPABILITY BOUNDARIES' },
+            badge: { zh: '小样本初步验证', en: 'Small-sample, preliminary' },
+            lead: {
+              zh: '要回答的问题：**哪些能力端侧小模型够用、哪些必须上云？** 怎样分工才能让录音和画面不出设备，同时不牺牲反馈质量。',
+              en: 'The question: **which abilities can a small on-device model handle, and which must go to the cloud?** How should the work be split so recordings and frames stay on the device without hurting feedback quality?',
+            },
+            setup: {
+              title: { zh: '实验设置', en: 'EXPERIMENT SETUP' },
+              rows: [
+                { k: { zh: '硬件', en: 'Hardware' }, v: { zh: 'Apple **M1 · 8 GB** 统一内存，llama.cpp + Metal 本地推理', en: 'Apple **M1 · 8 GB** unified memory; local inference with llama.cpp + Metal' } },
+                { k: { zh: '端侧模型', en: 'On-device models' }, v: { zh: '**MiniCPM-V-4.7-1B**（Q4_K_M，看画面 + 考官回应）· **MiniCPM5-2B**（Q4_K_M，关闭思考、温度 0、JSON 约束输出）· faster-whisper base.en int8 · MediaPipe', en: '**MiniCPM-V-4.7-1B** (Q4_K_M, vision + examiner replies) · **MiniCPM5-2B** (Q4_K_M, thinking off, temperature 0, JSON-constrained) · faster-whisper base.en int8 · MediaPipe' } },
+                { k: { zh: '对照组', en: 'Baselines' }, v: { zh: '**GPT-5.5**（云端，同一套评分提示词）· **本地特征模型**（词汇 / 语法 / 衔接 / 篇幅特征 + HistGradientBoosting + kNN 范文参考）', en: '**GPT-5.5** (cloud, same scoring prompt) · **local feature model** (lexical / grammar / cohesion / length features + HistGradientBoosting + kNN exemplars)' } },
+                { k: { zh: '技术栈', en: 'Stack' }, v: { zh: 'Python · FastAPI · llama.cpp · scikit-learn · faster-whisper · MediaPipe · 浏览器 speechSynthesis', en: 'Python · FastAPI · llama.cpp · scikit-learn · faster-whisper · MediaPipe · browser speechSynthesis' } },
+                { k: { zh: '数据', en: 'Data' }, v: { zh: 'mazlumi 公开数据集 **113 篇留出作文**（Task 1 41 篇 / Task 2 72 篇，仅总分标签）· 考官回应 **20 条**', en: 'mazlumi public dataset, **113 held-out essays** (41 Task 1 / 72 Task 2, overall band only) · **20** examiner replies' } },
+                { k: { zh: 'Eval 重点', en: 'Eval focus' }, v: { zh: '① 与人工分的一致度 **QWK**，差值用配对 bootstrap（2,000 次）给 95% 区间 ② 每轮**延迟拆分**：读入画面 vs 生成文字 ③ **断网**后 8 项功能是否可用 ④ 考官回应**盲评** 0–2 分，各模型同一提示词', en: '① Agreement with human scores (**QWK**), differences with paired bootstrap (2,000 resamples) 95% CI ② Per-turn **latency breakdown**: frame ingestion vs text generation ③ Which of 8 features survive **offline** ④ **Blind rating** of examiner replies, 0–2, same prompt for every model' } },
+              ],
+            },
+            items: [
+              {
+                big: '0.19 · 0.59 · 0.64', bigL: { zh: '写作 QWK：2B · 本地/GPT · 融合', en: 'Writing QWK: 2B · local/GPT · fused' },
+                title: { zh: '写作评分：2B 能否接手？', en: 'Writing scores: can the 2B take over?' },
+                action: {
+                  zh: '**113 篇留出作文**上，本地模型和 GPT 的 QWK **都是 0.59**；端侧 MiniCPM5-2B 只有 **0.19**（比 GPT 低 0.39，95% 区间 −0.54 至 −0.24），111 / 113 篇四项给同分，与本地分融合反降到 0.41。',
+                  en: 'On **113 held-out essays**, the local model and GPT **both reach QWK 0.59**; on-device MiniCPM5-2B gets only **0.19** (−0.39 vs GPT, 95% CI −0.54 to −0.24), gives the same score on all four criteria for 111 / 113 essays, and fusing it with the local score drops to 0.41.',
+                },
+                result: { zh: '本地 + GPT 融合 **0.64**（+0.05，区间 0.01–0.11）；端侧继续用本地模型（**74 ms** / 篇，2B 要 22 s）', en: 'Local + GPT fused **0.64** (+0.05, CI 0.01–0.11); on-device keeps the local model (**74 ms** / essay vs 22 s for the 2B)' },
+              },
+              {
+                big: '1.3–1.6 s', bigL: { zh: '每轮读入画面耗时', en: 'Frame ingestion per turn' },
+                title: { zh: '延迟拆分', en: 'Latency breakdown' },
+                action: {
+                  zh: '每轮约 **3.2 秒**：模型读入画面占 **1.3–1.6 秒**，生成文字仅 **0.1–0.3 秒**。',
+                  en: 'About **3.2 s** per turn: reading the frame takes **1.3–1.6 s**, generating text only **0.1–0.3 s**.',
+                },
+                result: { zh: '瓶颈在**读入画面**，下一步回应时不带画面', en: 'The bottleneck is **frame ingestion**; next, reply without the frame' },
+              },
+              {
+                big: '6 / 8', bigL: { zh: '断网时可用的功能', en: 'Features working offline' },
+                title: { zh: '断网测试', en: 'Offline test' },
+                action: {
+                  zh: '断网时 8 项功能中 **6 项可用**；写作讲解、口语词汇和语法评分依赖云端。',
+                  en: 'Offline, **6 of 8 features still work**; writing explanations and speaking vocabulary / grammar scores rely on the cloud.',
+                },
+                result: { zh: '识别、合成、写作评分可**完全离线**', en: 'Recognition, synthesis and writing scores run **fully offline**' },
+              },
+              {
+                big: '1.6 / 1.0 / 0.5', bigL: { zh: '考官回应盲评（满分 2）', en: 'Examiner reply blind score (max 2)' },
+                title: { zh: '考官回应盲评', en: 'Examiner reply, blind-rated' },
+                action: {
+                  zh: '盲评 20 条，同一套提示词：云端 **1.6**；MiniCPM5-2B **1.0**，但全部照抄提示词示例 "Thank you."，属设置问题，待重测；MiniCPM-V-4.7-1B **0.5**，常误读回答。',
+                  en: '20 blind-rated replies, same prompt: cloud **1.6**; MiniCPM5-2B **1.0**, but it copied the prompt example "Thank you." every time — a setup issue, to be retested; MiniCPM-V-4.7-1B **0.5**, often misreads the answer.',
+                },
+                result: { zh: '自然接话目前**仍需云端**', en: 'Natural follow-up replies **still need the cloud** for now' },
+              },
+            ],
+            conclusion: {
+              label: { zh: '结论', en: 'TAKEAWAY' },
+              text: {
+                zh: '识别、合成、写作评分（本地特征模型）和断网兜底可以放在**端侧**；自然接话的回应目前仍需**云端**；2B 暂时**接不了写作评分**，但只测了一种为 GPT 设计的提示词，下一步先试调整标准顺序、先分析后打分。延迟瓶颈在读入画面，下一步是回应时不带画面。',
+                en: 'Recognition, synthesis, writing scores (local feature model) and the offline fallback belong **on-device**; natural follow-up replies still need the **cloud**; the 2B **cannot take over writing scores yet**, though only one GPT-oriented prompt was tested — next: reorder the rubric and analyse before scoring. Latency is dominated by frame ingestion, so the next step is replying without the frame.',
+              },
+            },
+            // 实验报告做好后放到 assets/projects/rag-agent/ 下（PDF / 图片均可），把路径填进 src
+            slots: [
+              { type: 'file', src: 'https://claude.ai/artifact/Y61jXdc5pQQsh6pMXQLFzt#78c6f20a-3718', title: { zh: '写作评分实验结果', en: 'Writing-score experiment' }, desc: { zh: 'MiniCPM5-2B vs 本地模型 vs GPT-5.5：QWK、bootstrap 区间、诊断与 6 个归因假设', en: 'MiniCPM5-2B vs local model vs GPT-5.5: QWK, bootstrap CI, diagnosis and 6 hypotheses' } },
+              { type: 'file', src: '', title: { zh: '语音 + 视频实验结果', en: 'Speech + video experiments' }, desc: { zh: '延迟拆分 · 断网测试 · 考官回应盲评', en: 'Latency breakdown · offline test · blind-rated examiner replies' } },
+            ],
+          },
+          {
+            kind: 'mini', cols: 3, nav: { zh: '数据与知识', en: 'Data & knowledge' },
+            title: { zh: '数据与知识底座', en: 'DATA & KNOWLEDGE FOUNDATION' },
             items: [
               {
                 big: '0.82 / 0.88', bigL: 'hit@1 / MRR',
-                title: { zh: '检索：知识图谱 + 三路 RAG', en: 'Retrieval: KG + three-way RAG' },
+                title: { zh: '检索：知识图谱 + 混合检索', en: 'Retrieval: KG + hybrid search' },
                 action: {
-                  zh: '**知识图谱**（233 个节点、339 条关系）加**三路 RAG 混合检索**（8,600 个片段）；出题选型、错因归类、薄弱点推荐都基于图谱。',
-                  en: 'A **knowledge graph** (233 nodes, 339 edges) plus **three-way hybrid RAG** over 8,600 chunks; question picking, error tagging and weak-point drills all run on the graph.',
+                  zh: '**知识图谱**（233 个节点、339 条关系）加 **BM25 + 向量 + RRF** 混合检索；出题选型、错因归类、薄弱点推荐都基于图谱。',
+                  en: 'A **knowledge graph** (233 nodes, 339 edges) plus **BM25 + vector + RRF** hybrid search; question picking, error tagging and weak-point drills all run on the graph.',
                 },
                 result: { zh: '40 条评测查询：hit@1 **0.82**，MRR **0.88**', en: '40 eval queries: hit@1 **0.82**, MRR **0.88**' },
               },
               {
-                big: '3–4', bigL: { zh: '次 LLM 调用 / 次测评', en: 'LLM calls per assessment' },
-                title: { zh: '批改：LangGraph 多 Agent', en: 'Grading: LangGraph multi-agent' },
+                big: '6', bigL: { zh: '个协作 Agent', en: 'cooperating agents' },
+                title: { zh: 'LangGraph 多 Agent', en: 'LangGraph multi-agent' },
                 action: {
-                  zh: '用 **LangGraph** 编排写作批改链：规划 → 出题 → 作答分析 → 评分 → 反馈 → 学生建模，分歧过大时只复查一次。',
-                  en: '**LangGraph** chains plan → generate → analyse → score → feedback → learner model, with at most one recheck on disagreement.',
+                  zh: '规划 → 出题 → 错误分析 → 评分 → 反馈 → 学习者画像；云端失败时每个 Agent 改用本地方式重跑。',
+                  en: 'Plan → generate → error analysis → score → feedback → learner profile; if the cloud fails, each agent re-runs locally.',
                 },
-                result: { zh: '单次测评只需 **3–4 次 LLM 调用**', en: 'Only **3–4 LLM calls** per assessment' },
-              },
-              {
-                big: '85%', bigL: { zh: '重音准确率', en: 'Stress accuracy' },
-                title: { zh: '语音：本地评估', en: 'Speech: on-device assessment' },
-                action: {
-                  zh: '本地 **faster-whisper** 转写 + **7 项流利度特征** + **GOP** 发音评估，再交给 GPT5.5 评分。',
-                  en: 'On-device **faster-whisper** transcription + **7 fluency features** + **GOP** pronunciation scoring, then GPT5.5 grades.',
-                },
-                result: { zh: '**录音不上传**；QWK **0.70**，重音准确率 **85%**', en: '**Audio never leaves the device**; QWK **0.70**, stress accuracy **85%**' },
+                result: { zh: '写作测评单次只需 **3–4 次 LLM 调用**', en: 'Only **3–4 LLM calls** per writing assessment' },
               },
               {
                 big: '96.8%', bigL: { zh: '答案覆盖率', en: 'Answer coverage' },
-                title: { zh: '数据：OCR 结构化题库', en: 'Data: OCR question bank' },
+                title: { zh: 'OCR 结构化题库', en: 'OCR question bank' },
                 action: {
-                  zh: '**Tesseract OCR** 多遍识别投票，把扫描真题结构化为可自动判分的题库。',
-                  en: 'Multi-pass **Tesseract OCR** voting turns scanned papers into an auto-gradable question bank.',
+                  zh: '**Tesseract OCR** 多遍识别投票，把扫描真题结构化为可自动判分的题库；版权内容只存本地。',
+                  en: 'Multi-pass **Tesseract OCR** voting turns scanned papers into an auto-gradable bank; copyrighted content stays local.',
                 },
                 result: { zh: '**136** 套考卷、**5,768** 道题', en: '**136** papers, **5,768** questions' },
               },
             ],
           },
           {
-            kind: 'mini',
-            title: { zh: '评估与决策', en: 'EVALUATION & DECISIONS' },
+            kind: 'mini', cols: 3, nav: { zh: '需求与决策', en: 'Decisions' },
+            title: { zh: '需求与决策', en: 'REQUIREMENTS & DECISIONS' },
             items: [
               {
-                title: { zh: '三类评估指标', en: 'Three metric families' },
-                action: { zh: '设计**检索**、**评分一致性**、**成本**三类指标。', en: 'Designed metrics for **retrieval**, **scoring agreement** and **cost**.' },
-                result: { zh: '评估总成本控制在约 **300 次调用**', en: 'Whole evaluation kept to ~**300 calls**' },
+                title: { zh: '用户访谈定需求', en: 'Interview-driven requirements' },
+                action: { zh: '访谈 **5 位机构老师、20 名学生**，定位「刷题不提分」：练习数据没沉淀、错因追踪不到，口语写作缺少及时可信的反馈。', en: 'Interviewed **5 institution teachers and 20 students** to locate "practice without progress": practice data isn’t kept, errors can’t be traced, and speaking / writing lack timely, credible feedback.' },
+                result: { zh: '确定**数据闭环 + 端侧反馈**两条主线', en: 'Set two tracks: **data loop + on-device feedback**' },
               },
               {
-                title: { zh: '融合评分决策', en: 'Fused-scoring decision' },
-                action: { zh: '对比**纯 LLM** 与**特征模型**后，选定 **5:5 融合评分**。', en: 'Compared **pure LLM** vs a **feature model** and chose a **5:5 fusion**.' },
-                result: { zh: '写作 QWK **0.70**', en: 'Writing QWK **0.70**' },
+                title: { zh: '端云分工', en: 'On-device vs cloud split' },
+                action: { zh: '学生在意录音隐私，机构在意评测成本：**音视频只在本机处理**，云端只收文字。', en: 'Students care about recording privacy, institutions about cost: **audio and video stay on the device**, the cloud only gets text.' },
+                result: { zh: '断网 **6 / 8** 项功能可用', en: '**6 / 8** features work offline' },
               },
               {
                 title: { zh: 'AI 辅助开发', en: 'AI-assisted development' },
-                action: { zh: '用 **Claude Code** 辅助开发，配套 **72 项自动化测试**。', en: 'Built with **Claude Code**, backed by **72 automated tests**.' },
+                action: { zh: '用 **Claude Code** 独立开发上线，配套 **72 项自动化测试**；评估总成本控制在约 **300 次调用**。', en: 'Built solo with **Claude Code**, backed by **72 automated tests**; the whole evaluation kept to ~**300 calls**.' },
               },
             ],
           },
           {
-            kind: 'cards', cols: 4, compact: true,
+            kind: 'cards', cols: 4, compact: true, nav: { zh: '产品特色', en: 'Features' },
             title: { zh: '产品特色', en: 'PRODUCT FEATURES' },
             items: [
               {
@@ -258,7 +524,7 @@ window.SITE = {
               {
                 title: { zh: '宠物督学', en: 'Pet coaching' },
                 action: { zh: '**游戏化激励**与**断签衰减**：计划没完成，小猫健康值下降；家长端同步。', en: '**Gamified rewards** with **streak decay**: skip the plan and the cat’s health drops; parents stay in sync.' },
-                result: { zh: '以 **DAU、7 日留存、功能渗透率**设计 **A/B 验证**', en: '**A/B tests** on **DAU, D7 retention, adoption**' },
+                result: { zh: '埋点 + **A/B 测试**：留存提升约 **30%**', en: 'Event tracking + **A/B test**: retention up ~**30%**' },
                 imgs: [{ src: 'assets/projects/rag-agent/pet.jpg', cap: { zh: '我的小猫 · 糯米', en: 'My cat' } }],
               },
               {
@@ -272,7 +538,6 @@ window.SITE = {
         ],
       },
       media: [
-        { type: 'video', title: { zh: '产品演示视频（英文版 · 中文版即将上传）', en: 'Product demo' }, url: { en: 'https://youtu.be/tCdBjYTMX5k' } }, // TODO: 中文版上传后加 zh: '链接'，并改标题
         { type: 'image', title: { zh: '机构版：老师 / 学生 / 家长三种身份', en: 'Institution: teacher / student / parent' }, src: 'assets/projects/rag-agent/roles.jpg' },
         { type: 'image', title: { zh: '学生首页：今日任务 + 宠物 + 小紫助手', en: 'Student home: tasks + pet + assistant' }, src: 'assets/projects/rag-agent/dashboard.jpg' },
         { type: 'image', title: { zh: '家长端：计划完成、成绩、留言鼓励', en: 'Parent view: plan, scores, notes' }, src: 'assets/projects/rag-agent/parent.jpg' },
@@ -283,7 +548,6 @@ window.SITE = {
         { type: 'image', title: { zh: '5 秒压力模式', en: '5-second pressure mode' }, src: 'assets/projects/rag-agent/pressure.jpg' },
         { type: 'image', title: { zh: '月度总结：同步给家长', en: 'Monthly report, shared with parents' }, src: 'assets/projects/rag-agent/monthly.jpg' },
         { type: 'image', title: { zh: '题库商城：折扣季购买', en: 'Content store: seasonal discount' }, src: 'assets/projects/rag-agent/purchase.jpg' },
-        { type: 'link', title: { zh: 'GitHub 仓库', en: 'GitHub repo' }, url: 'https://github.com/alisj777/selfstudystudio' },
       ],
     },
     {

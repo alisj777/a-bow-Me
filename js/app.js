@@ -33,6 +33,9 @@
     enter: { zh: '进入 >>', en: 'ENTER >>' },
     enterCase: { zh: '查看详情 >>', en: 'ENTER CASE STUDY >>' },
     soon: { zh: '即将上传', en: 'COMING SOON' },
+    soonLaunch: { zh: '即将上线', en: 'LAUNCHING SOON' },
+    entry: { zh: '入口', en: 'ENTRY' },
+    contents: { zh: '目录', en: 'CONTENTS' },
     back: { zh: '< 返回', en: '< BACK' },
     overview: { zh: '项目介绍', en: 'PROJECT INTRO' },
     playDemo: { zh: '播放演示', en: 'PLAY DEMO' },
@@ -315,7 +318,7 @@
             <button data-lang="zh" aria-pressed="${lang === 'zh'}" lang="zh-CN">中</button>
             <button data-lang="en" aria-pressed="${lang === 'en'}" lang="en">EN</button>
           </div>
-          <a class="btn-gold" href="${esc(S.profile.resume)}" target="_blank" rel="noopener">${u('resume')}</a>
+          <a class="btn-gold" href="${esc(t(S.profile.resume))}" target="_blank" rel="noopener">${u('resume')}</a>
         </div>
       </div>`;
     mountChick($('.logo-chick'), 2);
@@ -646,20 +649,157 @@
             .join('')}</div></div>`
       )
       .join('')}</div>`;
+    // three-tier architecture: client | on-device | cloud, with labelled data-flow connectors between columns
+    const tiersHTML = (sec) => {
+      const col = (c) => `<div class="tier tier-${esc(c.key)}">
+          <div class="tier-h"><span class="pix">${esc(c.no)}</span><b>${T(c.title)}</b>${c.sub ? `<em>${TH(c.sub)}</em>` : ''}</div>
+          <ul>${c.nodes.map((n) => `<li class="tier-n${n.hl ? ' hl' : ''}"><b>${T(n.t)}</b>${n.s ? `<span>${TH(n.s)}</span>` : ''}</li>`).join('')}</ul>
+        </div>`;
+      const link = (l) => `<div class="tier-link is-${esc(l.kind)}">
+          <span class="tl-fwd"><i class="pix">›</i><em class="mono">${T(l.fwd)}</em></span>
+          ${l.back ? `<span class="tl-back"><i class="pix">‹</i><em class="mono">${T(l.back)}</em></span>` : ''}
+        </div>`;
+      const [a, b, c] = sec.cols;
+      return `<div class="tiers">
+        ${sec.note ? `<p class="tiers-note mono">${TH(sec.note)}</p>` : ''}
+        <div class="tiers-grid">${col(a)}${link(sec.links[0])}${col(b)}${link(sec.links[1])}${col(c)}</div>
+        ${sec.foot ? `<p class="tiers-foot">${TH(sec.foot)}</p>` : ''}
+        <div class="tiers-legend mono">${sec.legend.map((l) => `<span class="lg-${esc(l.k)}"><i></i>${T(l.t)}</span>`).join('')}</div>
+      </div>`;
+    };
+    // "coming soon" window: pixel scene + badge
+    const soonWin = (label, soon, hint) => `<div class="live-win is-soon">
+        <div class="live-bar mono"><i></i><i></i><i></i><span>${T(label)}</span></div>
+        <div class="ratio">${PX.scene('dusk', 77)}<div class="live-soon"><span class="live-rec pix"><i></i>REC</span><b class="pix">${T(soon)}</b>${hint ? `<span class="mono">${T(hint)}</span>` : ''}</div></div>
+      </div>`;
+    // headline feature: latency stat, senses pipeline, engineering fixes (+ optional demo window)
+    const liveHTML = (sec) => {
+      const stat = `<div class="live-stat">
+          <span class="mono">${T(sec.stat.l)}</span>
+          <div><s class="pix">${esc(sec.stat.from)}</s><i class="pix">›</i><b class="pix">${esc(sec.stat.to)}</b></div>
+          <em>${TH(sec.stat.note)}</em>
+        </div>`;
+      const senses = `<ul class="live-senses">${sec.senses.map((s) => `<li><span class="ic">${PX.icon(s.icon, 2)}</span><div><b>${T(s.t)}</b><span>${TH(s.s)}</span></div></li>`).join('')}</ul>`;
+      const fixes = `<div class="live-fix"><div class="pix">${T(sec.fixes.title)}</div><ol>${sec.fixes.items.map((f) => `<li><b>${T(f.t)}</b><span>${TH(f.s)}</span></li>`).join('')}</ol></div>`;
+      const lead = sec.lead ? `<p class="live-lead">${TH(sec.lead)}</p>` : '';
+      if (!sec.demo) return `<div class="live no-demo"><div class="live-l">${lead}${stat}</div><div class="live-r">${fixes}</div>${senses}</div>`;
+      const d = sec.demo;
+      const url = t(d.url);
+      const emb = url ? embedFor(url, t(d.label), t(d.poster)) : '';
+      return `<div class="live">
+        <div class="live-l">${emb ? `<div class="live-win"><div class="live-bar mono"><i></i><i></i><i></i><span>${T(d.label)}</span></div><div class="ratio">${emb}</div></div>` : soonWin(d.label, d.soon, d.hint)}${stat}</div>
+        <div class="live-r">${lead}${senses}${fixes}</div>
+      </div>`;
+    };
+    // version roadmap: road strip left → right, then one column per version with text + media
+    const roadMedia = (m) => {
+      if (!m) return '';
+      if (m.type === 'soon') return soonWin(m.label, m.soon, m.hint);
+      if (m.type === 'video') {
+        const url = t(m.url);
+        const emb = url ? embedFor(url, t(m.label), t(m.poster)) : '';
+        const tag = m.soonTag ? `<b class="live-tag pix"><i></i>${T(m.soonTag)}</b>` : '';
+        return emb ? `<div class="live-win${tag ? ' has-tag' : ''}"><div class="live-bar mono"><i></i><i></i><i></i><span>${T(m.label)}</span>${tag}</div><div class="ratio">${emb}</div></div>` : soonWin(m.label, UI.soon, '');
+      }
+      const imgs = (m.imgs || []).filter((x) => t(x.src));
+      return `<div class="road-imgs">${imgs.map((x) => `<button class="jr-thumb" data-img="${esc(t(x.src))}" data-cap="${T(x.cap)}" title="${T(x.cap)}"><img src="${esc(t(x.src))}" alt="${T(x.cap)}" loading="lazy"><span class="mono">${T(x.cap)}</span></button>`).join('')}</div>`;
+    };
+    const roadmapHTML = (sec) => `<div class="road">
+        <ol class="road-strip">${sec.stages.map((s) => `<li class="road-stop is-${esc(s.status)}"><span class="road-dot pix">${esc(s.v)}</span><b>${T(s.name)}</b>${s.status === 'soon' ? `<em class="mono">${u('soonLaunch')}</em>` : s.date ? `<em class="mono">${T(s.date)}</em>` : ''}</li>`).join('')}</ol>
+        <div class="road-cols">${sec.stages.map((s) => `<div class="road-col is-${esc(s.status)}">
+            <div class="road-h"><span class="pix">${esc(s.v)}</span><b>${T(s.name)}</b></div>
+            ${roadMedia(s.media)}
+            <p>${TH(s.desc)}</p>
+            ${s.points?.length ? `<ul>${s.points.map((x) => `<li>${TH(x)}</li>`).join('')}</ul>` : ''}
+          </div>`).join('')}</div>
+      </div>`;
+    // agent graph: entry → decision rail → two lanes (generate / scoring) → learning loop → shared layer
+    const agentsHTML = (sec) => {
+      const tag = (g) => `<span class="ag-tag is-${esc(g.k)}">${T(g.t)}</span>`;
+      const node = (n, col) => `<div class="ag-node${n.user ? ' is-user' : ''}" style="grid-column:${col}">
+          <div class="ag-nh"><span class="ic">${PX.icon(n.icon, 2)}</span><b>${T(n.t)}</b></div>
+          ${n.id ? `<code class="mono">${esc(n.id)}</code>` : ''}
+          <p>${TH(n.s)}</p>
+          ${n.tags?.length ? `<div class="ag-tags">${n.tags.map(tag).join('')}</div>` : ''}
+        </div>`;
+      const arrow = (label, col) => `<div class="ag-a" style="grid-column:${col}">${label ? `<em class="mono">${T(label)}</em>` : ''}<i></i></div>`;
+      const r = sec.router;
+      const n = sec.lanes.length;
+      const lanes = sec.lanes
+        .map((l, li) => {
+          const last = li === n - 1;
+          const lastCol = 2 * l.nodes.length;
+          const cells = l.nodes.map((x, i) => node(x, 2 + 2 * i) + (i < l.nodes.length - 1 ? arrow(l.links?.[i], 3 + 2 * i) : '')).join('');
+          const end = l.end ? `${arrow('', lastCol + 1)}<div class="ag-end" style="grid-column:${lastCol + 2}"><span class="ic">${PX.icon(l.end.icon, 2)}</span><b class="pix">${T(l.end.t)}</b></div>` : '';
+          return `
+            <div class="ag-r ag-lane-h"><i class="ag-x rail"></i><div class="ag-lt" style="grid-column:2/-1"><span class="ag-no">${esc(l.no)}</span><b class="pix">${T(l.label)}</b></div></div>
+            <div class="ag-r ag-lane"><div class="ag-x rail branch${last ? ' is-last' : ''}"><span class="pix">${T(l.branch)}</span><i class="hd"></i></div>${cells}${end}</div>
+            ${l.exit ? `<div class="ag-r ag-exit"><div class="ag-x rail in"><i class="hd"></i></div><div class="ag-x ag-hl" style="grid-column:2/${lastCol}"></div><div class="ag-x ag-corner" style="grid-column:${lastCol}"></div><p class="ag-note is-back" style="grid-column:2/${lastCol}"><i class="pix">↩</i>${TH(l.exit)}</p></div>` : ''}
+            ${l.loop ? `<div class="ag-r ag-loop"><i class="ag-x lp-a" style="grid-column:2"></i><i class="ag-x lp-b" style="grid-column:3"></i><i class="ag-x lp-c" style="grid-column:4"></i><p class="ag-note is-back" style="grid-column:5/-1"><i class="pix">↺</i>${TH(l.loop)}</p></div>` : ''}`;
+        })
+        .join('');
+      const c = sec.cycle;
+      const cyc = c ? `<div class="ag-block"><div class="ag-bh pix">${T(c.title)}</div>
+          <div class="ag-cyc">${c.nodes.map((x, i) => `${i ? `<div class="ag-a"><em class="mono">${T(c.links[i - 1])}</em><i></i></div>` : ''}<div class="ag-cn${i === 1 ? ' is-hub' : ''}"><span class="ic">${PX.icon(x.icon, 2)}</span><div><b>${T(x.t)}</b>${x.s ? `<span>${TH(x.s)}</span>` : ''}</div></div>`).join('')}</div>
+          ${c.back ? `<div class="ag-cback"><span class="mono">${TH(c.back)}</span></div>` : ''}
+        </div>` : '';
+      const b = sec.base;
+      const base = b ? `<div class="ag-block"><div class="ag-bh pix">${T(b.title)}</div><div class="ag-base">${b.items
+        .map((x) => `<div class="ag-b is-${esc(x.key)}"><div class="ag-nh"><span class="ic">${PX.icon(x.icon, 2)}</span><b>${T(x.t)}</b></div><ul>${x.s.map((y) => `<li>${TH(y)}</li>`).join('')}</ul></div>`)
+        .join('')}</div></div>` : '';
+      return `<div class="agents">
+        <div class="ag-graph">
+          <div class="ag-r ag-start"><div class="ag-x-keep ag-go"><span class="pix">▶ ${T(r.start)}</span></div><p class="mono ag-sn" style="grid-column:2/-1">${T(r.startNote)}</p></div>
+          <div class="ag-r ag-q"><div class="ag-x-keep ag-dia"><i></i><span class="pix">?</span></div><div class="ag-qt" style="grid-column:2/-1"><b>${T(r.q)}</b><span class="mono">${sec.lanes.map((l) => `${T(l.branch)} → ${esc(l.no)} ${T(l.label)}`).join('　·　')}</span></div></div>
+          ${lanes}
+        </div>
+        ${cyc}${base}
+        ${sec.foot ? `<p class="tiers-foot">${TH(sec.foot)}</p>` : ''}
+        <div class="tiers-legend ag-legend mono">${sec.legend.map((l) => `<span class="lg-${esc(l.k)}"><i></i>${T(l.t)}</span>`).join('')}</div>
+      </div>`;
+    };
+    // reserved windows: images / files that will be uploaded later
+    const slotsHTML = (slots) => `<div class="slots cols-${Math.min(slots.length, 3)}">${slots
+      .map((s) => {
+        const src = t(s.src);
+        if (s.type === 'img')
+          return src
+            ? `<button class="slot slot-img" data-img="${esc(src)}" data-cap="${T(s.title)}"><img src="${esc(src)}" alt="${T(s.title)}" loading="lazy"><span class="mono">${T(s.title)}</span></button>`
+            : `<div class="slot slot-img is-soon"><span class="ic">${PX.icon('img', 4)}</span><b>${T(s.title)}</b>${s.desc ? `<span>${TH(s.desc)}</span>` : ''}<em class="pix">${u('soon')}</em></div>`;
+        return `${src ? `<a class="slot slot-file" href="${esc(src)}" target="_blank" rel="noopener">` : '<div class="slot slot-file is-soon">'}
+            <span class="ic">${PX.icon('doc', 3)}</span><div><b>${T(s.title)}</b>${s.desc ? `<span>${TH(s.desc)}</span>` : ''}</div>
+            <em class="pix">${src ? u('open') : u('soon')}</em>${src ? '</a>' : '</div>'}`;
+      })
+      .join('')}</div>`;
     const didHTML = (d) => `
       <div class="jr">
         <div class="tree-root"><span class="ic">${PX.icon('star', 2)}</span>${T(d.root)}</div>
+        ${d.sections.length > 3 ? `<nav class="did-nav" aria-label="Contents"><span class="pix">${u('contents')}</span>${d.sections.map((sec, i) => `<button data-target="ds-${i}" class="mono">${String(i + 1).padStart(2, '0')} ${T(sec.nav || sec.title)}</button>`).join('')}</nav>` : ''}
         ${d.sections
           .map(
-            (sec) => `<div class="jr-block${sec.kind === 'mini' ? ' jr-base' : ''}">
-              <div class="jr-h pix">${T(sec.title)}</div>
+            (sec, i) => `<div class="jr-block${sec.kind === 'mini' ? ' jr-base' : ''}" id="ds-${i}">
+              <div class="jr-h pix">${T(sec.title)}${sec.badge ? `<span class="sec-badge mono">${T(sec.badge)}</span>` : ''}</div>
+              ${sec.lead && sec.kind !== 'live' ? `<p class="sec-lead">${TH(sec.lead)}</p>` : ''}
+              ${sec.setup ? `<div class="sec-setup"><div class="pix">${T(sec.setup.title)}</div><dl>${sec.setup.rows.map((r) => `<dt class="mono">${T(r.k)}</dt><dd>${TH(r.v)}</dd>`).join('')}</dl></div>` : ''}
               ${sec.kind === 'arch'
                 ? archHTML(sec)
+                : sec.kind === 'tiers'
+                ? tiersHTML(sec)
+                : sec.kind === 'live'
+                ? liveHTML(sec)
+                : sec.kind === 'roadmap'
+                ? roadmapHTML(sec)
+                : sec.kind === 'agents'
+                ? agentsHTML(sec)
+                : sec.kind === 'slots'
+                ? ''
                 : sec.kind === 'mini'
                 ? `<ul class="jr-base-items cols-${sec.cols || 3}">${sec.items
                     .map((it) => `<li class="jr-card reveal">${it.big ? `<div class="jr-big"><b class="pix">${esc(it.big)}</b><span class="mono">${T(it.bigL)}</span></div>` : ''}<h4>${T(it.title)}</h4><p>${TH(it.action)}</p>${resultHTML(it)}</li>`)
                     .join('')}</ul>`
                 : `<ul class="jr-grid cols-${sec.cols || 3}${sec.compact ? ' compact' : ''}">${sec.items.map((it) => jCard(it)).join('')}</ul>`}
+              ${sec.conclusion ? `<div class="sec-concl"><span class="pix">${T(sec.conclusion.label)}</span><p>${TH(sec.conclusion.text)}</p></div>` : ''}
+              ${sec.slots?.length ? slotsHTML(sec.slots) : ''}
             </div>`
           )
           .join('')}
@@ -700,7 +840,7 @@
         ${intro}
         <div class="d-body">
           <aside class="toc" aria-label="Sections">
-            ${secs.map(([sid, k], i) => `<button data-target="${sid}"${i === 0 ? ' class="active"' : ''}><i></i>0${i + 1} ${u(k)}</button>`).join('')}
+            ${secs.map(([sid, k], i) => `<button data-target="${sid}" class="main${i === 0 ? ' active' : ''}"><i></i>0${i + 1} ${u(k)}</button>${sid === 'd-did' && p.did?.sections.length > 3 ? `<div class="toc-sub">${p.did.sections.map((sec, j) => `<button data-target="ds-${j}" class="sub">${T(sec.nav || sec.title)}</button>`).join('')}</div>` : ''}`).join('')}
           </aside>
           <article>
             ${secs.map(([sid, k, html], i) => `<section id="${sid}" class="d-sec"><div class="pix label">// 0${i + 1} &nbsp;${u(k)}</div>${html}</section>`).join('')}
@@ -712,17 +852,18 @@
         </nav>
       </div>`;
 
-    $$('.toc [data-target]').forEach((b) =>
+    $$('.toc [data-target], .did-nav [data-target]').forEach((b) =>
       b.addEventListener('click', () => $('#' + b.dataset.target)?.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }))
     );
     const io = new IntersectionObserver(
       (es) =>
         es.forEach((e) => {
-          if (e.isIntersecting) $$('.toc [data-target]').forEach((b) => b.classList.toggle('active', b.dataset.target === e.target.id));
+          if (e.isIntersecting) $$(e.target.id.startsWith('ds-') ? '.toc .sub' : '.toc .main').forEach((b) => b.classList.toggle('active', b.dataset.target === e.target.id));
         }),
       { rootMargin: '-30% 0px -60% 0px' }
     );
     secs.forEach(([sid]) => io.observe($('#' + sid)));
+    $$('[id^="ds-"]').forEach((el) => io.observe(el));
     cleanups.push(() => io.disconnect());
 
     $$('[data-img]').forEach((b) =>
