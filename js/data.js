@@ -214,15 +214,15 @@ window.SITE = {
               {
                 icon: 'mic', t: { zh: '听', en: 'Hear' },
                 s: {
-                  zh: '**faster-whisper** base.en（int8，CPU），3–6 秒的回答约 **0.8 秒**转完；去静音、丢弃不像人声的片段，防止「幻听」。',
-                  en: '**faster-whisper** base.en (int8, CPU) transcribes a 3–6 s answer in ~**0.8 s**; silence and non-speech clips are dropped to prevent "phantom" transcripts.',
+                  zh: '**faster-whisper** base.en（int8，CPU），每句约 **0.6–0.9 秒**；实时不加提示词、去静音、丢弃不像人声的片段，防止「幻听」。口语评分改用 small.en（WER 56% → 27%）。',
+                  en: '**faster-whisper** base.en (int8, CPU), ~**0.6–0.9 s** per answer; no prompt live, silence and non-speech clips dropped to prevent "phantom" transcripts. Scoring uses small.en (WER 56% → 27%).',
                 },
               },
               {
                 icon: 'target', t: { zh: '看', en: 'See' },
                 s: {
-                  zh: '浏览器内 **MediaPipe** 逐帧判断专注 / 低头 / 看旁边 / 离开；**llama.cpp** 部署 **MiniCPM-V-4.7-1B**，每 10 秒确认一次有没有手机。',
-                  en: 'In-browser **MediaPipe** tracks focus / looking down / looking away / leaving per frame; **MiniCPM-V-4.7-1B** on **llama.cpp** checks for a phone every 10 s.',
+                  zh: '浏览器内 **MediaPipe** 逐帧（约 33 ms）判断专注 / 低头 / 离开；**llama.cpp** 部署 **MiniCPM-V-4.7-1B** 隔几秒确认一次手机（约 3.5 s / 帧），需两次确认才提醒。',
+                  en: 'In-browser **MediaPipe** tracks focus / looking down / leaving per frame (~33 ms); **MiniCPM-V-4.7-1B** on **llama.cpp** checks for a phone every few seconds (~3.5 s / frame), alerting only after two confirmations.',
                 },
               },
               {
@@ -285,7 +285,7 @@ window.SITE = {
                   { t: { zh: 'FastAPI · LangGraph 6 个 Agent', en: 'FastAPI · 6 LangGraph agents' }, s: { zh: '规划 → 出题 → 错误分析 → 评分 → 反馈 → 学习者画像；云端失败时每个 Agent 改用本地方式重跑（离线兜底）', en: 'Plan → generate → error analysis → score → feedback → learner profile; if the cloud fails, each agent re-runs locally (offline fallback)' } },
                   { hl: true, t: { zh: '实时考官服务', en: 'Live examiner service' }, s: { zh: '真题剧本决定问题顺序，回应 ≤ 8 词；转写过滤防「幻听」；说完 → 开口中位 **3.2 s**（基线 6.1 s）', en: 'Exam script sets the order, replies ≤ 8 words; transcript filtering; answer → reply median **3.2 s** (baseline 6.1 s)' } },
                   { hl: true, t: { zh: 'llama.cpp 端侧大模型（Metal）', en: 'llama.cpp on-device models (Metal)' }, s: { zh: '**MiniCPM-V-4.7-1B**（Q4_K_M）：每 10 s 看一次画面 + 考官回应；**MiniCPM5-2B**（Q4_K_M）：纯文本回应、写作评分对比实验', en: '**MiniCPM-V-4.7-1B** (Q4_K_M): checks a frame every 10 s + examiner replies; **MiniCPM5-2B** (Q4_K_M): text-only replies and writing-score comparison' } },
-                  { hl: true, t: { zh: '本地评分与转写', en: 'Local scoring & transcription' }, s: { zh: '写作：语言特征 + HistGradientBoosting + kNN 相近范文，**74 ms**；转写：faster-whisper base.en int8；流利度：语速、停顿、重复', en: 'Writing: language features + HistGradientBoosting + kNN on similar graded essays, **74 ms**; ASR: faster-whisper base.en int8; fluency: rate, pauses, repeats' } },
+                  { hl: true, t: { zh: '本地评分与转写', en: 'Local scoring & transcription' }, s: { zh: '写作：语言特征 + HistGradientBoosting + kNN 相近范文，**74 ms**；转写：faster-whisper base.en（实时）/ small.en（评分）int8；流利度：语速、停顿、重复', en: 'Writing: language features + HistGradientBoosting + kNN on similar graded essays, **74 ms**; ASR: faster-whisper base.en (live) / small.en (scoring) int8; fluency: rate, pauses, repeats' } },
                   { t: { zh: '知识与检索', en: 'Knowledge & retrieval' }, s: { zh: '知识图谱 **233** 节点（含 20 类错因）；BM25 + bge-small + RRF；题库 136 套 / **5,768** 题', en: 'Knowledge graph, **233** nodes (incl. 20 error types); BM25 + bge-small + RRF; 136 papers / **5,768** questions' } },
                   { t: { zh: '本地数据（不上传）', en: 'Local data (never uploaded)' }, s: { zh: '真题与音频、练习记录、学习者画像、评测日志', en: 'Past papers and audio, practice logs, learner profiles, eval logs' } },
                 ],
@@ -393,12 +393,12 @@ window.SITE = {
             setup: {
               title: { zh: '实验设置', en: 'EXPERIMENT SETUP' },
               rows: [
-                { k: { zh: '硬件', en: 'Hardware' }, v: { zh: 'Apple **M1 · 8 GB** 统一内存，llama.cpp + Metal 本地推理', en: 'Apple **M1 · 8 GB** unified memory; local inference with llama.cpp + Metal' } },
-                { k: { zh: '端侧模型', en: 'On-device models' }, v: { zh: '**MiniCPM-V-4.7-1B**（Q4_K_M，看画面 + 考官回应）· **MiniCPM5-2B**（Q4_K_M，关闭思考、温度 0、JSON 约束输出）· faster-whisper base.en int8 · MediaPipe', en: '**MiniCPM-V-4.7-1B** (Q4_K_M, vision + examiner replies) · **MiniCPM5-2B** (Q4_K_M, thinking off, temperature 0, JSON-constrained) · faster-whisper base.en int8 · MediaPipe' } },
-                { k: { zh: '对照组', en: 'Baselines' }, v: { zh: '**GPT-5.5**（云端，同一套评分提示词）· **本地特征模型**（词汇 / 语法 / 衔接 / 篇幅特征 + HistGradientBoosting + kNN 范文参考）', en: '**GPT-5.5** (cloud, same scoring prompt) · **local feature model** (lexical / grammar / cohesion / length features + HistGradientBoosting + kNN exemplars)' } },
+                { k: { zh: '硬件', en: 'Hardware' }, v: { zh: 'Apple **M1 · 8 GB** 统一内存，llama.cpp + Metal 本地推理；iPad 只作为浏览器访问', en: 'Apple **M1 · 8 GB** unified memory; local inference with llama.cpp + Metal; iPad only as a browser' } },
+                { k: { zh: '端侧模型', en: 'On-device models' }, v: { zh: '**MiniCPM-V-4.7-1B**（Q4_K_M，看画面 + 考官回应）· **MiniCPM5-2B**（Q4_K_M，纯文本回应 / 写作评分）· faster-whisper **base.en / small.en** int8 · MediaPipe 人脸关键点 + 物体检测', en: '**MiniCPM-V-4.7-1B** (Q4_K_M, vision + examiner replies) · **MiniCPM5-2B** (Q4_K_M, text replies / essay scoring) · faster-whisper **base.en / small.en** int8 · MediaPipe face landmarks + object detection' } },
+                { k: { zh: '对照组', en: 'Baselines' }, v: { zh: '**GPT-5.5**（云端，只收文字；同一套提示词；盲评时当评委）· **本地特征模型**（词汇 / 语法 / 衔接 / 篇幅特征 + HistGradientBoosting + kNN 范文参考）', en: '**GPT-5.5** (cloud, text only; same prompts; also the blind judge) · **local feature model** (lexical / grammar / cohesion / length features + HistGradientBoosting + kNN exemplars)' } },
                 { k: { zh: '技术栈', en: 'Stack' }, v: { zh: 'Python · FastAPI · llama.cpp · scikit-learn · faster-whisper · MediaPipe · 浏览器 speechSynthesis', en: 'Python · FastAPI · llama.cpp · scikit-learn · faster-whisper · MediaPipe · browser speechSynthesis' } },
-                { k: { zh: '数据', en: 'Data' }, v: { zh: 'mazlumi 公开数据集 **113 篇留出作文**（Task 1 41 篇 / Task 2 72 篇，仅总分标签）· 考官回应 **20 条**', en: 'mazlumi public dataset, **113 held-out essays** (41 Task 1 / 72 Task 2, overall band only) · **20** examiner replies' } },
-                { k: { zh: 'Eval 重点', en: 'Eval focus' }, v: { zh: '① 与人工分的一致度 **QWK**，差值用配对 bootstrap（2,000 次）给 95% 区间 ② 每轮**延迟拆分**：读入画面 vs 生成文字 ③ **断网**后 8 项功能是否可用 ④ 考官回应**盲评** 0–2 分，各模型同一提示词', en: '① Agreement with human scores (**QWK**), differences with paired bootstrap (2,000 resamples) 95% CI ② Per-turn **latency breakdown**: frame ingestion vs text generation ③ Which of 8 features survive **offline** ④ **Blind rating** of examiner replies, 0–2, same prompt for every model' } },
+                { k: { zh: '数据', en: 'Data' }, v: { zh: '写作：mazlumi **113 篇留出作文** · 语音：**speechocean762** 测试集（2,500 句非母语朗读，125 位中文母语说话人，含人工发音分 0–10）· 视觉：**49 张**本人标注照片 · 考官回应：自写 Part 1 回答，开发 / 测试集各 **20 条**', en: 'Writing: mazlumi **113 held-out essays** · Speech: **speechocean762** test set (2,500 non-native read sentences, 125 Mandarin speakers, human pronunciation scores 0–10) · Vision: **49** self-labelled photos · Examiner: hand-written Part 1 answers, **20** dev + **20** test' } },
+                { k: { zh: 'Eval 重点', en: 'Eval focus' }, v: { zh: '① 写作 **QWK** + 配对 bootstrap 95% 区间 ② 语音识别 **WER** 与编造句数 ③ 发音分与人工分的 **Spearman** 及校准后误差 ④ 每轮**延迟拆分** ⑤ 考官回应**盲评** 0–2 分 ⑥ 视觉分类准确率与**误提醒**', en: '① Writing **QWK** + paired-bootstrap 95% CI ② ASR **WER** and fabricated sentences ③ Pronunciation score vs human **Spearman** and post-calibration error ④ Per-turn **latency breakdown** ⑤ **Blind rating** of examiner replies, 0–2 ⑥ Vision accuracy and **false alerts**' } },
               ],
             },
             items: [
@@ -412,44 +412,61 @@ window.SITE = {
                 result: { zh: '本地 + GPT 融合 **0.64**（+0.05，区间 0.01–0.11）；端侧继续用本地模型（**74 ms** / 篇，2B 要 22 s）', en: 'Local + GPT fused **0.64** (+0.05, CI 0.01–0.11); on-device keeps the local model (**74 ms** / essay vs 22 s for the 2B)' },
               },
               {
-                big: '1.3–1.6 s', bigL: { zh: '每轮读入画面耗时', en: 'Frame ingestion per turn' },
+                big: '56% → 27%', bigL: { zh: '口语评分转写的 WER', en: 'WER of scoring transcripts' },
+                title: { zh: '语音识别：分场景选模型', en: 'Speech recognition: model per use case' },
+                action: {
+                  zh: '原来带提示词的 base.en 在 250 句里有 **60 句编出原文没有的话**（不带只有 4 句）。口语评分换 small.en 后 WER 降到 27%（500 句差值 −31 个百分点，95% 区间 −36 至 −26），而且更快。',
+                  en: 'The prompted base.en **invented words in 60 of 250 sentences** (4 without the prompt). Switching scoring to small.en cuts WER to 27% (−31 pts on 500 sentences, 95% CI −36 to −26) and is faster too.',
+                },
+                result: { zh: '实时考官保留 base.en（32%，**0.6 s** / 句）：small.en 只准 5.5 个点，每轮却慢约 0.9 s', en: 'The live examiner keeps base.en (32%, **0.6 s** / sentence): small.en is only 5.5 pts better but ~0.9 s slower per turn' },
+              },
+              {
+                big: '0.9 → 0.6', bigL: { zh: '发音分平均误差（分）', en: 'Pronunciation MAE (band)' },
+                title: { zh: '发音评分校准', en: 'Pronunciation score calibration' },
+                action: {
+                  zh: '识别置信度与人工发音分的 Spearman **0.50**（按说话人平均 0.65），方向对但分数线系统性偏低：原组合下 500 句有 267 句被打成最低的 4.5。按说话人分两半交叉校准后，±0.5 分以内从 47–50% 升到 **67–73%**。',
+                  en: 'Recognition confidence vs human pronunciation: Spearman **0.50** (0.65 per speaker) — right direction, but thresholds ran low: 267 of 500 sentences got the floor score 4.5. After speaker-split cross-calibration, scores within ±0.5 rose from 47–50% to **67–73%**.',
+                },
+                result: { zh: '分数线按识别模型分别存；只能证明排序，口语分保留**人工复核**', en: 'Thresholds stored per ASR model; only the ranking is proven, so speaking scores keep **human review**' },
+              },
+              {
+                big: '3.1–3.4 s', bigL: { zh: '说完 → 考官开口', en: 'End of answer → examiner speaks' },
                 title: { zh: '延迟拆分', en: 'Latency breakdown' },
                 action: {
-                  zh: '每轮约 **3.2 秒**：模型读入画面占 **1.3–1.6 秒**，生成文字仅 **0.1–0.3 秒**。',
-                  en: 'About **3.2 s** per turn: reading the frame takes **1.3–1.6 s**, generating text only **0.1–0.3 s**.',
+                  zh: '判断说完 0.7 s + 识别 0.72–0.86 s + 1B 回应 1.5–1.9 s（其中**读入画面 1.3–1.6 s**）+ 朗读启动 < 0.1 s。不带画面时本地生成约 **0.3 s**，比云端 GPT-5.5（约 1.7 s）更快。',
+                  en: 'End-of-speech 0.7 s + ASR 0.72–0.86 s + 1B reply 1.5–1.9 s (**frame ingestion 1.3–1.6 s**) + TTS start < 0.1 s. Without the frame, local generation takes ~**0.3 s**, faster than cloud GPT-5.5 (~1.7 s).',
                 },
                 result: { zh: '瓶颈在**读入画面**，下一步回应时不带画面', en: 'The bottleneck is **frame ingestion**; next, reply without the frame' },
               },
               {
-                big: '6 / 8', bigL: { zh: '断网时可用的功能', en: 'Features working offline' },
-                title: { zh: '断网测试', en: 'Offline test' },
+                big: '1.6 / 1.0 / 0.5', bigL: { zh: '考官回应盲评（满分 2）', en: 'Examiner reply blind score (max 2)' },
+                title: { zh: '考官回应：定位 "Thank you." 问题', en: 'Examiner replies: the "Thank you." bug' },
                 action: {
-                  zh: '断网时 8 项功能中 **6 项可用**；写作讲解、口语词汇和语法评分依赖云端。',
-                  en: 'Offline, **6 of 8 features still work**; writing explanations and speaking vocabulary / grammar scores rely on the cloud.',
+                  zh: '测试集 20 条盲评：云端 **1.6**，2B **1.0**（20 条全是 "Thank you."），1B **0.5**（常评价学生）。逐项排除后定位到**提示词里的示例**：去掉后 2B 不同回应从 1 条变 13 条；开发集迭代 5 版提示词，2B 最佳 16 / 20 不同、0 条评价性回应。',
+                  en: '20 blind-rated test replies: cloud **1.6**, 2B **1.0** (all 20 were "Thank you."), 1B **0.5** (often judges the student). Ablation traced it to the **example in the prompt**: removing it took the 2B from 1 to 13 distinct replies; across 5 prompt versions on the dev set, the best 2B gave 16 / 20 distinct, 0 evaluative.',
                 },
-                result: { zh: '识别、合成、写作评分可**完全离线**', en: 'Recognition, synthesis and writing scores run **fully offline**' },
+                result: { zh: '测试集复核待跑；目前自然接话**仍以云端为主**', en: 'Test-set re-check pending; natural replies **still lean on the cloud**' },
               },
               {
-                big: '1.6 / 1.0 / 0.5', bigL: { zh: '考官回应盲评（满分 2）', en: 'Examiner reply blind score (max 2)' },
-                title: { zh: '考官回应盲评', en: 'Examiner reply, blind-rated' },
+                big: '33 ms · 3.5 s', bigL: { zh: '每帧：MediaPipe · 1B 视觉', en: 'Per frame: MediaPipe · 1B vision' },
+                title: { zh: '视觉：两层分工', en: 'Vision: two layers' },
                 action: {
-                  zh: '盲评 20 条，同一套提示词：云端 **1.6**；MiniCPM5-2B **1.0**，但全部照抄提示词示例 "Thank you."，属设置问题，待重测；MiniCPM-V-4.7-1B **0.5**，常误读回答。',
-                  en: '20 blind-rated replies, same prompt: cloud **1.6**; MiniCPM5-2B **1.0**, but it copied the prompt example "Thank you." every time — a setup issue, to be retested; MiniCPM-V-4.7-1B **0.5**, often misreads the answer.',
+                  zh: '49 张标注照片：浏览器 MediaPipe + 逻辑回归粗分类 80%；1B 视觉模型认手机 **15 / 15**，但正常在场只判对 **5 / 11**。头部角度改为相对开头 15 帧的偏移后，摄像头移位也不误判。',
+                  en: '49 labelled photos: in-browser MediaPipe + logistic regression gets 80% coarse accuracy; the 1B vision model spots phones **15 / 15** but gets normal presence right only **5 / 11**. Head angles relative to the first 15 frames survive camera moves.',
                 },
-                result: { zh: '自然接话目前**仍需云端**', en: 'Natural follow-up replies **still need the cloud** for now' },
+                result: { zh: '手机需**两次确认**、只认肯定句、每题最多提醒 1 次，压住误提醒', en: 'Phones need **two confirmations**, only positive statements count, max one alert per question' },
               },
             ],
             conclusion: {
               label: { zh: '结论', en: 'TAKEAWAY' },
               text: {
-                zh: '识别、合成、写作评分（本地特征模型）和断网兜底可以放在**端侧**；自然接话的回应目前仍需**云端**；2B 暂时**接不了写作评分**，但只测了一种为 GPT 设计的提示词，下一步先试调整标准顺序、先分析后打分。延迟瓶颈在读入画面，下一步是回应时不带画面。',
-                en: 'Recognition, synthesis, writing scores (local feature model) and the offline fallback belong **on-device**; natural follow-up replies still need the **cloud**; the 2B **cannot take over writing scores yet**, though only one GPT-oriented prompt was tested — next: reorder the rubric and analyse before scoring. Latency is dominated by frame ingestion, so the next step is replying without the frame.',
+                zh: '识别、合成、写作评分（本地特征模型）、专注检测和断网兜底放在**端侧**（断网时 8 项功能 6 项可用）；语音识别**分场景选模型**：评分用 small.en 求准，实时考官用 base.en 求快。自然接话和写作评分 2B 暂时**接不了**，自然接话仍需**云端**；两者都只测了少量提示词，下一步在测试集复核新提示词。延迟瓶颈在读入画面，下一步是回应时不带画面。',
+                en: 'Recognition, synthesis, writing scores (local feature model), focus detection and the offline fallback belong **on-device** (6 of 8 features work offline); ASR is **chosen per use case**: small.en for accurate scoring, base.en for a fast examiner. The 2B **cannot yet** handle natural replies or writing scores, so replies still need the **cloud**; both were tested with few prompts — next, re-check new prompts on the test set. Latency is dominated by frame ingestion, so the next step is replying without the frame.',
               },
             },
-            // 实验报告做好后放到 assets/projects/rag-agent/ 下（PDF / 图片均可），把路径填进 src
             slots: [
               { type: 'file', src: 'https://claude.ai/artifact/Y61jXdc5pQQsh6pMXQLFzt#78c6f20a-3718', title: { zh: '写作评分实验结果', en: 'Writing-score experiment' }, desc: { zh: 'MiniCPM5-2B vs 本地模型 vs GPT-5.5：QWK、bootstrap 区间、诊断与 6 个归因假设', en: 'MiniCPM5-2B vs local model vs GPT-5.5: QWK, bootstrap CI, diagnosis and 6 hypotheses' } },
-              { type: 'file', src: '', title: { zh: '语音 + 视频实验结果', en: 'Speech + video experiments' }, desc: { zh: '延迟拆分 · 断网测试 · 考官回应盲评', en: 'Latency breakdown · offline test · blind-rated examiner replies' } },
+              { type: 'file', src: 'https://claude.ai/artifact/WxZ1nkJwQF2Vmet8r1GTo2#8be7c57a-4982', title: { zh: '语音 + 视频实验结果', en: 'Speech + video experiments' }, desc: { zh: 'WER 与编造 · 发音分校准 · 延迟拆分 · 考官回应盲评 · 视觉两层', en: 'WER & fabrication · pronunciation calibration · latency · blind-rated replies · two-layer vision' } },
             ],
           },
           {
