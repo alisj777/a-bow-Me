@@ -758,6 +758,35 @@
         <div class="tiers-legend ag-legend mono">${sec.legend.map((l) => `<span class="lg-${esc(l.k)}"><i></i>${T(l.t)}</span>`).join('')}</div>
       </div>`;
     };
+    // live examiner loop: entry / exit above, numbered steps with labelled arrows, loop-back below; parallel vision loop
+    const loopflowHTML = (sec) => {
+      const arrow = (label) => `<div class="ag-a">${label ? `<em class="mono">${T(label)}</em>` : ''}<i></i></div>`;
+      const step = (x) => `<div class="lf-n is-${esc(x.where.k)}">
+          ${x.inTag ? `<span class="lf-in mono"><i>↩</i>${T(x.inTag)}</span>` : ''}
+          <div class="lf-nh"><span class="lf-no pix">${esc(x.no)}</span><b>${T(x.t)}</b></div>
+          <span class="lf-where mono">${T(x.where.t)}</span>
+          <p>${TH(x.s)}</p>
+          <code class="mono">${T(x.tech)}</code>
+          ${x.time ? `<span class="lf-time pix">${T(x.time)}</span>` : ''}
+        </div>`;
+      const row = (steps, links) => steps.map((x, i) => (i ? arrow(links?.[i - 1]) : '') + step(x)).join('');
+      const m = sec.main;
+      const p = sec.par;
+      const kv = (r) => `<dt class="mono${r.cloud ? ' is-cloud' : ''}">${T(r.k)}</dt><dd>${TH(r.v)}</dd>`;
+      return `<div class="agents lf">
+        <div class="ag-bh pix">${T(m.title)}</div>
+        <div class="lf-top"><div class="lf-go"><span class="pix">▶ ${T(m.start)}</span><em class="mono">${T(m.startNote)}</em></div><div class="lf-stop"><em class="mono">${T(m.endNote)}</em><span class="pix">■ ${T(m.end)}</span></div></div>
+        <div class="lf-row n${m.steps.length}">${row(m.steps, m.links)}</div>
+        <div class="lf-back n${m.steps.length}"><span class="mono">${TH(m.back)}</span></div>
+        <div class="lf-side">${sec.side.map((c) => `<div class="ag-b is-${esc(c.key)}"><div class="ag-nh"><span class="ic">${PX.icon(c.icon, 2)}</span><b>${T(c.t)}</b></div><dl>${c.rows.map(kv).join('')}</dl></div>`).join('')}</div>
+        ${p ? `<div class="ag-block"><div class="ag-bh pix">${T(p.title)}</div>
+          <div class="lf-row n${p.steps.length} has-out">${row(p.steps, p.links)}${arrow('')}<div class="lf-out"><i class="pix">↑</i><span>${T(p.out)}</span></div></div>
+          <div class="lf-back n${p.steps.length} has-out is-par"><span class="mono">${TH(p.back)}</span></div>
+        </div>` : ''}
+        ${sec.foot ? `<p class="tiers-foot">${TH(sec.foot)}</p>` : ''}
+        <div class="tiers-legend ag-legend mono">${sec.legend.map((l) => `<span class="lg-${esc(l.k)}"><i></i>${T(l.t)}</span>`).join('')}</div>
+      </div>`;
+    };
     // reserved windows: images / files that will be uploaded later
     const slotsHTML = (slots) => `<div class="slots cols-${Math.min(slots.length, 3)}">${slots
       .map((s) => {
@@ -791,6 +820,8 @@
                 ? roadmapHTML(sec)
                 : sec.kind === 'agents'
                 ? agentsHTML(sec)
+                : sec.kind === 'loopflow'
+                ? loopflowHTML(sec)
                 : sec.kind === 'slots'
                 ? ''
                 : sec.kind === 'mini'

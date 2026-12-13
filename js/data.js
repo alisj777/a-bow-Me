@@ -259,6 +259,68 @@ window.SITE = {
             },
           },
           {
+            // 实时口语考官一轮对话的流程图：main = 对话主循环；side = 部署 / ④ 的模式；par = 并行视觉循环
+            kind: 'loopflow', nav: { zh: '考官流程', en: 'Examiner loop' },
+            title: { zh: '实时口语考官 · 一轮对话的处理流程与技术栈', en: 'LIVE EXAMINER · ONE TURN, STEP BY STEP' },
+            lead: {
+              zh: '独立服务（live.py），**不走 6 个 Agent 的评分流程**；问题由剑桥 Part 1 剧本决定，模型只说**一句回应**。数字来自一次真人试用。',
+              en: 'A separate service (live.py), **outside the 6-agent scoring graph**; questions come from a Cambridge Part 1 script and the model only adds **one reply**. Numbers from one live trial.',
+            },
+            main: {
+              title: { zh: '对话主循环 · 每道题一轮', en: 'MAIN LOOP · ONE TURN PER QUESTION' },
+              start: { zh: '开考', en: 'START' },
+              startNote: { zh: '采 1 秒环境音定音量阈值', en: '1 s of room noise sets the threshold' },
+              end: { zh: '结束', en: 'END' },
+              endNote: { zh: '剧本问完 · 不打分', en: 'Script done · no scoring' },
+              steps: [
+                { no: '①', t: { zh: '考官提问', en: 'Ask' }, where: { k: 'browser', t: { zh: '浏览器', en: 'Browser' } }, s: { zh: '朗读剧本里的当前问题；朗读超时自动结束，防卡住', en: 'Reads the current script question; times out so it never hangs' }, tech: 'Web Speech API', time: '0.03–0.08 s', inTag: { zh: '视觉提醒也从这里朗读', en: 'Vision alerts are spoken here too' } },
+                { no: '②', t: { zh: '听，判断说完', en: 'Listen' }, where: { k: 'browser', t: { zh: '浏览器', en: 'Browser' } }, s: { zh: '低于阈值 **0.7 s** → 答完；短于 0.5 s 的声音忽略（咳嗽、键盘）', en: 'Below threshold for **0.7 s** → done; sounds under 0.5 s ignored' }, tech: 'Web Audio · MediaRecorder', time: '0.70 s' },
+                { no: '③', t: { zh: '转写', en: 'Transcribe' }, where: { k: 'mac', t: 'Mac · /asr' }, s: { zh: 'VAD 去静音，丢弃疑似非人声；空结果且 > 1.5 s → 不过滤再试一次', en: 'VAD drops silence and non-speech; empty result on > 1.5 s audio → retry unfiltered' }, tech: 'faster-whisper base.en int8', time: '0.72–0.86 s' },
+                { no: '④', t: { zh: '生成回应', en: 'Reply' }, where: { k: 'mac', t: 'Mac · /turn' }, s: { zh: '只发「上一题 + 这一句」，不发整段历史；最多 **24 token**；4 种模式见下', en: 'Sends only "last question + this answer", max **24 tokens**; 4 modes below' }, tech: 'llama.cpp + Metal · MiniCPM 1B / 2B', time: { zh: '1.5–1.9 s（带画面）', en: '1.5–1.9 s (with frame)' } },
+                { no: '⑤', t: { zh: '过滤回应', en: 'Filter' }, where: { k: 'mac', t: 'Mac' }, s: { zh: '删掉评价学生、提到摄像头、角色混乱、重复问题；全删光 → "Thank you."', en: 'Strips judging, camera mentions, role mix-ups, repeated questions; all gone → "Thank you."' }, tech: 'clean_reaction()' },
+                { no: '⑥', t: { zh: '接下一题', en: 'Next question' }, where: { k: 'mac', t: 'Mac' }, s: { zh: '回应 + 剧本下一题；下一题**永远来自剧本**，不由模型决定（防跑偏）', en: 'Reply + next scripted question; the next question **always comes from the script**' }, tech: { zh: '代码模板 · Part 1 剧本', en: 'Template · Part 1 script' } },
+              ],
+              links: [{ zh: '学生开口', en: 'speaks' }, { zh: '录音', en: 'audio' }, { zh: '文字', en: 'text' }, { zh: '回应', en: 'reply' }, { zh: '干净回应', en: 'clean' }],
+              back: { zh: '回到 ①，直到剧本问完 · 一轮合计 **3.1–3.4 s**（说完 → 考官开口）', en: 'Back to ① until the script ends · **3.1–3.4 s** per turn (answer → examiner speaks)' },
+            },
+            side: [
+              { key: 'deploy', icon: 'cube', t: { zh: '服务与部署 · 全部在一台 M1 / 8 GB Mac 上', en: 'Deployment · all on one M1 / 8 GB Mac' }, rows: [
+                { k: { zh: '网页与接口', en: 'Web + API' }, v: 'FastAPI + uvicorn' },
+                { k: { zh: '模型服务', en: 'Models' }, v: { zh: 'llama-server :8081（1B，看图）· :8082（2B）', en: 'llama-server :8081 (1B, vision) · :8082 (2B)' } },
+                { k: { zh: 'iPad 访问', en: 'iPad' }, v: { zh: '局域网 HTTPS（开麦克风和摄像头必须）+ 链接口令', en: 'LAN HTTPS (needed for mic + camera) + link token' } },
+                { k: { zh: '一键启动', en: 'Launch' }, v: 'scripts/start_local.sh' },
+                { k: { zh: '埋点', en: 'Metrics' }, v: { zh: '每轮各环节耗时写入 live_metrics.jsonl，延迟拆分即来自这里', en: 'Per-step timings logged to live_metrics.jsonl (source of the latency breakdown)' } },
+              ] },
+              { key: 'modes', icon: 'plug', t: { zh: '④ 的 4 种模式', en: '4 modes of step ④' }, rows: [
+                { k: 'vlm', v: { zh: '本地 MiniCPM-V-4.7-1B，**带当前画面**（可看图，最慢）', en: 'Local MiniCPM-V-4.7-1B **with the current frame** (slowest)' } },
+                { k: 'vlm_state', v: { zh: '同一个 1B，只发文字；画面由视觉循环处理', en: 'Same 1B, text only; frames handled by the vision loop' } },
+                { k: 'text2b', v: { zh: '本地 MiniCPM5-2B，只发文字', en: 'Local MiniCPM5-2B, text only' } },
+                { k: 'cloud', cloud: true, v: { zh: 'GPT-5.5，**只发文字**（约 120 输入 / 30 输出 token）', en: 'GPT-5.5, **text only** (~120 in / 30 out tokens)' } },
+                { k: { zh: '质量', en: 'Quality' }, v: { zh: '20 条盲评（满分 2）：云端 **1.6** · 本地 1B 0.5；纯文字生成本地约 0.3 s，云端约 1.7 s', en: '20 blind-rated (max 2): cloud **1.6** · local 1B 0.5; text-only local ~0.3 s, cloud ~1.7 s' } },
+              ] },
+            ],
+            par: {
+              title: { zh: '并行 · 视觉循环（不阻塞对话）', en: 'IN PARALLEL · VISION LOOP (NEVER BLOCKS THE TALK)' },
+              steps: [
+                { no: 'V1', t: { zh: '第一层：每帧都看', en: 'Layer 1: every frame' }, where: { k: 'browser', t: { zh: '浏览器内', en: 'In browser' } }, s: { zh: '人脸关键点 → 头部角度、视线，取相对开头 15 帧的偏移 → 专注 / 低头 / 离开', en: 'Face landmarks → head angle, gaze, relative to the first 15 frames → focused / down / away' }, tech: 'MediaPipe (WASM)', time: { zh: '约 33 ms / 帧', en: '~33 ms / frame' } },
+                { no: 'V2', t: { zh: '第二层：认手机', en: 'Layer 2: phone check' }, where: { k: 'mac', t: 'Mac · /watch' }, s: { zh: '每 10 s 送一帧，考官思考时暂停（避免和转写抢内存）；只认肯定句里的"拿着手机"', en: 'One frame every 10 s, paused while the examiner thinks; only positive "holding a phone" counts' }, tech: 'llama.cpp · MiniCPM-V-4.7-1B', time: { zh: '约 1.9–3.5 s / 帧', en: '~1.9–3.5 s / frame' } },
+                { no: 'V3', t: { zh: '判定', en: 'Decide' }, where: { k: 'browser', t: { zh: '浏览器', en: 'Browser' } }, s: { zh: '手机：1.5 s 内物体检测命中 ≥ 2 次，或 12 s 内 V2 报手机且正在低头；校准前一律当"在看屏幕"', en: 'Phone: ≥ 2 detector hits in 1.5 s, or V2 saw a phone in 12 s while looking down' }, tech: { zh: 'EfficientDet + 规则', en: 'EfficientDet + rules' }, time: { zh: '49 张照片粗分类 80%', en: '80% on 49 photos' } },
+                { no: 'V4', t: { zh: '口头提醒', en: 'Spoken alert' }, where: { k: 'browser', t: { zh: '浏览器', en: 'Browser' } }, s: { zh: '刚提问后 6 s 内不提醒，每道题最多一次；考官用语音说出提醒', en: 'Silent for 6 s after a question, max once per question; the examiner says it aloud' }, tech: 'Web Speech API' },
+              ],
+              links: [{ zh: '状态', en: 'state' }, { zh: '手机?', en: 'phone?' }, { zh: '提醒', en: 'alert' }],
+              out: { zh: '插入对话 → 走 ① 的朗读', en: 'Inserted → spoken via ①' },
+              back: { zh: '持续循环，直到考试结束', en: 'Repeats until the exam ends' },
+            },
+            legend: [
+              { k: 'browser', t: { zh: '浏览器（Mac / iPad）', en: 'Browser (Mac / iPad)' } },
+              { k: 'edge', t: { zh: 'Mac 本地服务', en: 'Local Mac service' } },
+              { k: 'cloud', t: { zh: '云端（可选，只收文字）', en: 'Cloud (optional, text only)' } },
+              { k: 'flow', t: { zh: '流程 / 循环', en: 'Flow / loop' } },
+              { k: 'back', t: { zh: '插入主循环', en: 'Inserted into main loop' } },
+            ],
+            foot: { zh: '不打分：实时考官只在每轮显示语速；考完的录音目前不送进评分流程（下一步）。录音和画面都不出本机，云端模式也只发文字。', en: 'No scoring yet: the live examiner only shows speaking rate per turn; recordings are not sent to the scoring chain (next step). Audio and video never leave the Mac; cloud mode sends text only.' },
+          },
+          {
             kind: 'tiers', nav: { zh: '整体架构', en: 'Architecture' },
             title: { zh: '整体架构 · 端侧感知与评分 + 云端讲解', en: 'ARCHITECTURE · ON-DEVICE PERCEPTION & SCORING + CLOUD FEEDBACK' },
             note: {
